@@ -174,3 +174,24 @@ test('normalizer does not overwrite canonical values', function () {
         ->and($normalized['receipt_data']['transaction']['paid_return'])->toBe(50)
         ->and($normalized['printer_settings']['custom_language']['transaction_number'])->toBe('Nomor');
 });
+
+test('testprinter without receipt_data gets a default receipt for web ui', function () {
+    $payload = [
+        'from' => 'testprinter',
+        'printer_name' => 'IW-8001',
+        'printer_settings' => [
+            'interface' => 'ethernet',
+            'printer_host' => '192.168.1.150',
+            'printer_port' => 9100,
+            'template' => 'epson',
+        ],
+    ];
+
+    $normalized = PayloadNormalizer::normalize($payload);
+    $validated = PayloadValidator::validate($normalized);
+
+    expect($validated['from'])->toBe('testprinter')
+        ->and($validated['receipt_data']['app_name'])->toBe('ESC/POS Printer Server')
+        ->and($validated['receipt_data']['transaction']['transaction'])->toBe('TEST-PRINT')
+        ->and($validated['receipt_data']['cart'])->toHaveCount(1);
+});

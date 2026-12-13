@@ -23,6 +23,7 @@ final class PayloadNormalizer
 
         $normalized = self::normalizeLegacyReceipt($normalized);
         $normalized = self::normalizePrinterSettings($normalized);
+        $normalized = self::normalizeTestPrinterPayload($normalized);
 
         return $normalized;
     }
@@ -213,6 +214,50 @@ final class PayloadNormalizer
 
         $settings['custom_language'] = $language;
         $payload['printer_settings'] = $settings;
+
+        return $payload;
+    }
+
+    /**
+     * Web UI test print sends only printer settings; provide a safe default
+     * receipt so validation and preview rendering can run.
+     *
+     * @param  array<mixed>  $payload
+     * @return array<mixed>
+     */
+    private static function normalizeTestPrinterPayload(array $payload): array
+    {
+        if (($payload['from'] ?? null) !== 'testprinter') {
+            return $payload;
+        }
+
+        $receipt = $payload['receipt_data'] ?? null;
+        if (is_array($receipt) && $receipt !== []) {
+            return $payload;
+        }
+
+        $payload['receipt_data'] = [
+            'app_name' => 'ESC/POS Printer Server',
+            'store_address' => 'Test Print',
+            'full_name' => 'Operator',
+            'transaction' => [
+                'date_transaction' => date('Y-m-d'),
+                'transaction' => 'TEST-PRINT',
+                'customer_name' => 'Walk-in Customer',
+                'total_transaction' => 10000,
+                'paid' => 10000,
+                'paid_return' => 0,
+                'payment' => 'Cash',
+            ],
+            'cart' => [
+                [
+                    'item_name' => 'Test Item',
+                    'price' => 10000,
+                    'qty' => 1,
+                    'sub_total' => 10000,
+                ],
+            ],
+        ];
 
         return $payload;
     }
