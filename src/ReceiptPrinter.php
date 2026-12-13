@@ -397,7 +397,8 @@ class ReceiptPrinter
                 $this->toIDR($sub_total_price, false),
                 $printerSettings['template']
             ));
-            $printer->text('@ ' . $this->toIDR($item['price'], true) . " x " . $item['qty'] . "\n");
+            $qtyDisplay = $item['qty_display'] ?? $item['qty'];
+            $printer->text('@ ' . $this->toIDR($item['price'], true) . " x " . $qtyDisplay . "\n");
             $printer->feed($printerSettings['line_feed_each_in_items'] ?? 1);
         }
 
@@ -458,6 +459,15 @@ class ReceiptPrinter
             $printer->text($this->makeAlignText(
                 $custom_lang['tax'] ?? 'Tax',
                 $this->toIDR($receiptData['transaction']['tax']),
+                $column_width
+            ) . $more_new_line);
+        }
+
+        // Discount
+        if (($receiptData['transaction']['discount'] ?? 0) != 0) {
+            $printer->text($this->makeAlignText(
+                $custom_lang['discount'] ?? 'Discount',
+                $this->toIDR($receiptData['transaction']['discount']),
                 $column_width
             ) . $more_new_line);
         }

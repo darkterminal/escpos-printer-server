@@ -127,6 +127,12 @@ final class PayloadValidator
                     'receipt_data.transaction.total_transaction'
                 );
 
+                foreach (['tax', 'member_discount', 'discount', 'paid', 'paid_return', 'deposit'] as $field) {
+                    if (array_key_exists($field, $transaction) && $transaction[$field] !== null && $transaction[$field] !== '') {
+                        $transaction[$field] = self::number($transaction[$field], "receipt_data.transaction.$field");
+                    }
+                }
+
                 if (!isset($receipt['cart']) || !is_array($receipt['cart']) || !array_is_list($receipt['cart']) || $receipt['cart'] === []) {
                     throw new \InvalidArgumentException('Invalid payload: receipt_data.cart must be a non-empty list');
                 }

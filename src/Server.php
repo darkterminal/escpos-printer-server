@@ -5,6 +5,7 @@ namespace Darkterminal\EscposPrinterServer;
 
 use Darkterminal\EscposPrinterServer\Contracts\PrinterServer;
 use Darkterminal\EscposPrinterServer\Support\Auth;
+use Darkterminal\EscposPrinterServer\Support\PayloadNormalizer;
 use Darkterminal\EscposPrinterServer\Support\PayloadValidator;
 use Darkterminal\EscposPrinterServer\Utils\LoggerTrait;
 use Workerman\Connection\TcpConnection;
@@ -112,6 +113,7 @@ class Server implements PrinterServer
             $loggedData = is_array($data) ? array_diff_key($data, ['auth_token' => null]) : $data;
             $this->info("Received data: " . ($loggedData ? json_encode($loggedData) : "unknown"));
 
+            $data = PayloadNormalizer::normalize($data);
             $data = PayloadValidator::validate($data);
 
             $receiptPrinter = new ReceiptPrinter();

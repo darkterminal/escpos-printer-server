@@ -44,6 +44,53 @@ The WebSocket server expects a **single JSON object** as the print job request.
 | `cart`          | `array[object]` | Yes      | List of purchased items. |
 | `promo`         | `array[string]` | No       | Promotional text near the footer. |
 
+## transaction
+
+| Key                 | Type                  | Required | Description |
+| ------------------- | --------------------- | -------- | ----------- |
+| `date_transaction`  | `string (YYYY-MM-DD)` | Yes      | Transaction date. |
+| `transaction`       | `string`              | Yes      | Transaction number / invoice code. |
+| `total_transaction` | `number`              | Yes      | Grand total. |
+| `customer_name`     | `string`              | No       | Customer name. Defaults to `Walk-in Customer` when printed. |
+| `tax`               | `number`              | No       | Tax amount. Printed when not zero. |
+| `discount`          | `number`              | No       | General discount amount. Printed when not zero. |
+| `member_discount`   | `number`              | No       | Member discount amount. Printed when not zero. |
+| `paid`              | `number`              | No       | Amount paid by customer. |
+| `paid_return`       | `number`              | No       | Change/return amount (kembalian). Printed when payment is not credit. |
+| `payment`           | `string`              | No       | Payment type (for example `Cash`, `Credit`). |
+| `deposit`           | `number`              | No       | Deposit amount for credit transactions. |
+| `due_date`          | `string (YYYY-MM-DD)` | No       | Due date for credit transactions. |
+
+## cart item
+
+| Key         | Type     | Required | Description |
+| ----------- | -------- | -------- | ----------- |
+| `item_name` | `string` | Yes      | Product name. |
+| `price`     | `number` | Yes      | Unit price. |
+| `qty`       | `number` | Yes      | Quantity. |
+| `sub_total` | `number` | No       | Line total. Defaults to `price * qty` when omitted. |
+| `qty_display` | `string` | No     | Optional display label for quantity (for example `100 Sak`). |
+
+## custom_language
+
+`printer_settings.custom_language` can override receipt labels. Common keys:
+
+| Key                  | Default / meaning |
+| -------------------- | ----------------- |
+| `operator`           | Cashier/operator label |
+| `time`               | Time label |
+| `transaction_number` | Transaction number label |
+| `customer_name`      | Customer label |
+| `tax`                | Tax label |
+| `discount`           | General discount label |
+| `member`             | Member discount label |
+| `total`              | Total label |
+| `paid`               | Paid label |
+| `return`             | Change/return (kembalian) label |
+| `due_date`           | Due date label |
+| `saving`             | Deposit/saving label |
+| `loan`               | Loan label |
+
 ## Examples
 
 ### Print receipt (`posclient`)
@@ -83,6 +130,62 @@ The WebSocket server expects a **single JSON object** as the print job request.
 }
 ```
 
+### Print receipt with discount, change, and promo
+
+```json
+{
+    "from": "posclient",
+    "printer_name": "IW-8001",
+    "printer_settings": {
+        "interface": "ethernet",
+        "printer_host": "192.168.1.150",
+        "printer_port": 9100,
+        "template": "epson",
+        "custom_language": {
+            "discount": "Diskon",
+            "member": "Diskon Member",
+            "paid": "Tunai",
+            "return": "Kembalian"
+        }
+    },
+    "receipt_data": {
+        "app_name": "Coffee POS",
+        "store_address": "Jl. Industrial No. 1",
+        "full_name": "Operator Name",
+        "transaction": {
+            "date_transaction": "2026-11-26",
+            "transaction": "INV-00124",
+            "customer_name": "Walk-in Customer",
+            "tax": 1000,
+            "discount": 2000,
+            "member_discount": 0,
+            "total_transaction": 14000,
+            "paid": 20000,
+            "paid_return": 6000,
+            "payment": "Cash"
+        },
+        "cart": [
+            {
+                "item_name": "Espresso",
+                "price": 5000,
+                "qty": 2,
+                "sub_total": 10000
+            },
+            {
+                "item_name": "Mineral Water",
+                "price": 5000,
+                "qty": 1,
+                "sub_total": 5000
+            }
+        ],
+        "promo": [
+            "Buy 2 get 1 free for selected items",
+            "Member discount 10% for local coffee"
+        ]
+    }
+}
+```
+
 ### Check printer (`checkprinter`)
 
 ```json
@@ -113,6 +216,10 @@ The WebSocket server expects a **single JSON object** as the print job request.
     }
 }
 ```
+
+## Legacy payload compatibility
+
+For backward compatibility, the server also normalizes legacy payload shapes before validation (for example top-level `trx`/`belanja`/`nama_lengkap`/`alamat_gudang` and legacy keys like `uang_kembali`, `diskon`, `jenis_pembayaran: "Non Tunai"`). New integrations should use the canonical `receipt_data.*` shape documented above.
 
 ## Next steps
 
