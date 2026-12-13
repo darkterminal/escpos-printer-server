@@ -1,3 +1,9 @@
+## [2.0.14] - 2026-12-13
+
+- feat: add legacy payload compatibility [Imam Ali Mustofa]
+- fix: provide default test print receipt for web ui [Imam Ali Mustofa]
+- docs: simplify readme and add web ui overview screenshot [Imam Ali Mustofa]
+
 ## [2.0.13] - 2026-11-26
 
 - docs: add windows install note to hero and clean remaining turso leftovers [Imam Ali Mustofa]
