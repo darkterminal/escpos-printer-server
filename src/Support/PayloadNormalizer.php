@@ -103,6 +103,7 @@ final class PayloadNormalizer
             'payment' => ['payment', 'jenis_pembayaran'],
             'deposit' => ['deposit', 'uang_titip'],
             'due_date' => ['due_date', 'jatuh_tempo'],
+            'loan' => ['loan', 'piutang'],
         ];
 
         foreach ($map as $canonical => $aliases) {

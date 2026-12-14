@@ -102,6 +102,7 @@ test('legacy non cash payment maps to kredit and credit fields normalize', funct
             'jenis_pembayaran' => 'Non Tunai',
             'jatuh_tempo' => '2026-12-20',
             'uang_titip' => 20000,
+            'piutang' => 70000,
         ],
         'belanja' => [
             [
@@ -121,6 +122,7 @@ test('legacy non cash payment maps to kredit and credit fields normalize', funct
     expect($validated['receipt_data']['transaction']['payment'])->toBe('Kredit')
         ->and($validated['receipt_data']['transaction']['due_date'])->toBe('2026-12-20')
         ->and($validated['receipt_data']['transaction']['deposit'])->toBe(20000)
+        ->and($validated['receipt_data']['transaction']['loan'])->toBe(70000)
         ->and($validated['receipt_data']['cart'][0]['qty'])->toBe(100)
         ->and($validated['receipt_data']['cart'][0]['qty_display'])->toBe('100 Sak');
 });

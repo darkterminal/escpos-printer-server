@@ -60,16 +60,30 @@ The WebSocket server expects a **single JSON object** as the print job request.
 | `payment`           | `string`              | No       | Payment type (for example `Cash`, `Credit`). |
 | `deposit`           | `number`              | No       | Deposit amount for credit transactions. |
 | `due_date`          | `string (YYYY-MM-DD)` | No       | Due date for credit transactions. |
+| `loan`              | `number`              | No       | Loan/remaining amount for credit transactions. Printed only when provided. |
+
+> The server does not calculate totals, subtotals, change, or loan values. Send the final values you want printed.
 
 ## cart item
 
-| Key         | Type     | Required | Description |
-| ----------- | -------- | -------- | ----------- |
-| `item_name` | `string` | Yes      | Product name. |
-| `price`     | `number` | Yes      | Unit price. |
-| `qty`       | `number` | Yes      | Quantity. |
-| `sub_total` | `number` | No       | Line total. Defaults to `price * qty` when omitted. |
-| `qty_display` | `string` | No     | Optional display label for quantity (for example `100 Sak`). |
+| Key           | Type             | Required | Description |
+| ------------- | ---------------- | -------- | ----------- |
+| `item_name`   | `string`         | Yes      | Product name. |
+| `price`       | `number`         | Yes      | Unit price. |
+| `qty`         | `number\|string` | Yes      | Quantity. Accepts a number or a human-readable string (for example `"2 pcs"`, `"100 Sak"`). Numeric values are normalized to numbers. |
+| `sub_total`   | `number`         | No       | Line total as sent by client. Printed when provided (server does not calculate it). |
+| `qty_display` | `string`         | No       | Optional display label for quantity. When set, it is used for printed quantity text. |
+
+Example with human-readable quantity:
+
+```json
+{
+  "item_name": "PATI SG",
+  "price": 254500,
+  "qty": "100 Sak",
+  "sub_total": 25450000
+}
+```
 
 ## custom_language
 

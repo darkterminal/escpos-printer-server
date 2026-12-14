@@ -127,7 +127,7 @@ final class PayloadValidator
                     'receipt_data.transaction.total_transaction'
                 );
 
-                foreach (['tax', 'member_discount', 'discount', 'paid', 'paid_return', 'deposit'] as $field) {
+                foreach (['tax', 'member_discount', 'discount', 'paid', 'paid_return', 'deposit', 'loan'] as $field) {
                     if (array_key_exists($field, $transaction) && $transaction[$field] !== null && $transaction[$field] !== '') {
                         $transaction[$field] = self::number($transaction[$field], "receipt_data.transaction.$field");
                     }
@@ -147,12 +147,15 @@ final class PayloadValidator
                         throw new \InvalidArgumentException("Invalid payload: $path.item_name must be a string");
                     }
 
-                    foreach (['price', 'qty'] as $field) {
-                        if (!array_key_exists($field, $item)) {
-                            throw new \InvalidArgumentException("Invalid payload: $path.$field is required");
-                        }
-                        $item[$field] = self::number($item[$field], "$path.$field");
+                    if (!array_key_exists('price', $item)) {
+                        throw new \InvalidArgumentException("Invalid payload: $path.price is required");
                     }
+                    $item['price'] = self::number($item['price'], "$path.price");
+
+                    if (!array_key_exists('qty', $item)) {
+                        throw new \InvalidArgumentException("Invalid payload: $path.qty is required");
+                    }
+                    $item['qty'] = self::quantity($item['qty'], "$path.qty");
 
                     if (array_key_exists('sub_total', $item)) {
                         $item['sub_total'] = self::number($item['sub_total'], "$path.sub_total");
@@ -196,5 +199,47 @@ final class PayloadValidator
         }
 
         throw new \InvalidArgumentException("Invalid payload: $path must be numeric");
+    }
+
+    /**
+     * Accept JSON numbers, numeric strings, and human-readable quantity strings.
+     *
+     * Numeric values are normalized to int|float. Non-numeric strings are
+     * preserved as trimmed strings so clients can send display quantities like
+     * "2 pcs" or "100 Sak".
+     *
+     * @throws \InvalidArgumentException
+     */
+    private static function quantity(mixed $value, string $path): int|float|string
+    {
+        if (is_int($value) || is_float($value)) {
+            if (is_float($value) && !is_finite($value)) {
+                throw new \InvalidArgumentException("Invalid payload: $path must be a finite number or a non-empty string");
+            }
+            if (is_float($value) && $value === floor($value) && abs($value) < PHP_INT_MAX) {
+                return (int) $value;
+            }
+
+            return $value;
+        }
+
+        if (is_string($value)) {
+            $trimmed = trim($value);
+            if ($trimmed === '') {
+                throw new \InvalidArgumentException("Invalid payload: $path must be a non-empty string or a number");
+            }
+            if (is_numeric($trimmed)) {
+                $number = $trimmed + 0;
+                if (is_float($number) && $number === floor($number) && abs($number) < PHP_INT_MAX) {
+                    return (int) $number;
+                }
+
+                return $number;
+            }
+
+            return $trimmed;
+        }
+
+        throw new \InvalidArgumentException("Invalid payload: $path must be a number or a non-empty string");
     }
 }

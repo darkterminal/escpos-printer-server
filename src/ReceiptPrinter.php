@@ -391,10 +391,12 @@ class ReceiptPrinter
         $printer->setEmphasis(true);
 
         foreach ($receiptData['cart'] as $item) {
-            $sub_total_price = $item['sub_total'] ?? (int) $item['price'] * (int) $item['qty'];
+            $subTotalDisplay = array_key_exists('sub_total', $item) && $item['sub_total'] !== null && $item['sub_total'] !== ''
+                ? $this->toIDR($item['sub_total'], false)
+                : '';
             $printer->text($this->makeWrapText(
                 $item['item_name'],
-                $this->toIDR($sub_total_price, false),
+                $subTotalDisplay,
                 $printerSettings['template']
             ));
             $qtyDisplay = $item['qty_display'] ?? $item['qty'];
@@ -522,12 +524,13 @@ class ReceiptPrinter
                 $column_width
             ) . $more_new_line);
 
-            $loan_amount = ($receiptData['transaction']['total_transaction'] ?? 0) - ($receiptData['transaction']['deposit'] ?? 0);
-            $printer->text($this->makeAlignText(
-                $custom_lang['loan'] ?? 'Loan',
-                $this->toIDR($loan_amount),
-                $column_width
-            ) . $more_new_line);
+            if (array_key_exists('loan', $receiptData['transaction']) && $receiptData['transaction']['loan'] !== null && $receiptData['transaction']['loan'] !== '') {
+                $printer->text($this->makeAlignText(
+                    $custom_lang['loan'] ?? 'Loan',
+                    $this->toIDR($receiptData['transaction']['loan']),
+                    $column_width
+                ) . $more_new_line);
+            }
         }
 
         $printer->setEmphasis(false);

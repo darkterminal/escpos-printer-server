@@ -129,3 +129,40 @@ test('extra keys survive validation unchanged', function () {
         ->and($validated['printer_settings']['custom_language']['operator'])->toBe('Kasir')
         ->and($validated['receipt_data']['payment'])->toBe(['method' => 'cash']);
 });
+
+test('cart qty accepts human-readable strings and preserves numeric normalization', function () {
+    $payload = validPayload();
+    $payload['receipt_data']['cart'][0]['qty'] = '2 pcs';
+    $payload['receipt_data']['cart'][0]['sub_total'] = 90000;
+
+    $validated = PayloadValidator::validate($payload);
+
+    expect($validated['receipt_data']['cart'][0]['qty'])->toBe('2 pcs');
+});
+
+test('cart qty trims human-readable strings', function () {
+    $payload = validPayload();
+    $payload['receipt_data']['cart'][0]['qty'] = '  100 Sak  ';
+
+    $validated = PayloadValidator::validate($payload);
+
+    expect($validated['receipt_data']['cart'][0]['qty'])->toBe('100 Sak');
+});
+
+test('cart qty rejects empty or whitespace-only strings', function () {
+    foreach (['', '   '] as $qty) {
+        $payload = validPayload();
+        $payload['receipt_data']['cart'][0]['qty'] = $qty;
+
+        expect(fn () => PayloadValidator::validate($payload))
+            ->toThrow(InvalidArgumentException::class, 'receipt_data.cart.0.qty');
+    }
+});
+
+test('cart qty rejects non-number non-string values', function () {
+    $payload = validPayload();
+    $payload['receipt_data']['cart'][0]['qty'] = ['two'];
+
+    expect(fn () => PayloadValidator::validate($payload))
+        ->toThrow(InvalidArgumentException::class, 'receipt_data.cart.0.qty');
+});
