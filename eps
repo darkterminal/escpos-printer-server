@@ -8,6 +8,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 $host = '0.0.0.0';
 $port = 1945;
 $logs = __DIR__ . DIRECTORY_SEPARATOR . 'logs';
+$role = 'all';
 
 $args = $argv;
 array_shift($args);
@@ -16,7 +17,7 @@ $argAndOptions = argv2assoc($args);
 foreach ($argAndOptions as $key => $value) {
     switch ($key) {
         case '--role':
-            $role = strtolower($value);
+            $role = strtolower((string) $value);
             break;
         case '--host':
         case '-h':
@@ -32,20 +33,25 @@ foreach ($argAndOptions as $key => $value) {
             $logs = $value;
             break;
     }
-    
-    if (in_array($key, ['--host', '-h', '--port', '-p', '--log-dir', '--logs', '-l'])) {
-        unset($argAndOptions[$key]);
-    }
 }
-
-echo "Starting server on $host:$port" . PHP_EOL;
-echo "Logs: $logs" . PHP_EOL;
 
 $server = new Server($host, $port);
 $server->setLogDirectory($logs);
 
+echo "Logs: $logs" . PHP_EOL;
+
 match ($role) {
-    'ws' => $server->runWebSocketOnly(),
-    'http' => $server->runHttpOnly(),
-    default => $server->run()
+    'ws', 'websocket' => (function () use ($server, $host, $port): void {
+        echo "Starting WebSocket server on ws://{$host}:{$port}" . PHP_EOL;
+        $server->runWebsocketOnly();
+    })(),
+    'http' => (function () use ($server, $host): void {
+        echo "Starting Web UI on http://{$host}:1100" . PHP_EOL;
+        $server->runHttpOnly();
+    })(),
+    default => (function () use ($server, $host, $port): void {
+        echo "Starting WebSocket server on ws://{$host}:{$port}" . PHP_EOL;
+        echo "Starting Web UI on http://{$host}:1100" . PHP_EOL;
+        $server->run();
+    })(),
 };

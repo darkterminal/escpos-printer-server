@@ -42,8 +42,13 @@ The documentation covers installation, Windows usage, authentication, WebSocket 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/darkterminal/escpos-printer-server/main/scripts/install.sh | bash
 cd ~/.local/share/escpos-printer-server
-./eps --role http
+./eps
 ```
+
+This starts both services in one process:
+
+- Web UI: `http://localhost:1100`
+- WebSocket: `ws://localhost:1945`
 
 ### Windows
 

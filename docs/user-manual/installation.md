@@ -16,8 +16,13 @@ eyebrow: First run
 ```bash
 curl -fsSL https://raw.githubusercontent.com/darkterminal/escpos-printer-server/main/scripts/install.sh | bash
 cd ~/.local/share/escpos-printer-server
-./eps --role http
+./eps
 ```
+
+On Linux/macOS, the default command runs both services in one process:
+
+- Web UI: `http://localhost:1100`
+- WebSocket: `ws://localhost:1945`
 
 ### Windows
 
@@ -34,10 +39,19 @@ After installing via `eps-install.bat`, the Windows services run the server and 
 ## Run
 
 ```bash
-./eps --role http
+./eps
 ```
 
-The Web GUI is served at `http://localhost:1100`. The WebSocket server listens on `ws://localhost:1945`.
+This starts both the Web UI (`http://localhost:1100`) and the WebSocket server (`ws://localhost:1945`) together.
+
+Optional role-specific modes (useful for service managers or Windows-style split processes):
+
+```bash
+./eps --role ws     # WebSocket only
+./eps --role http   # Web UI/HTTP only
+```
+
+> The Linux/macOS bundle includes a bash `eps` launcher that runs `eps.phar`. From a source checkout, use `./eps` (or `php eps`) with the same options.
 
 ## Next steps
 

@@ -148,8 +148,10 @@ jobs:
         run: |
           mkdir -p dist
           cp bin/eps.phar dist/
+          cp scripts/eps.sh dist/eps
+          chmod +x dist/eps
           cd dist
-          zip -r9 "../${{ steps.names.outputs.zip_phar }}" eps.phar
+          zip -r9 "../${{ steps.names.outputs.zip_phar }}" eps eps.phar
           cd ..
 
       # --- Upload artifacts for manual runs without touching a release ---
