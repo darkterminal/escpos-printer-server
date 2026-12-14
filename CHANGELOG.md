@@ -1,3 +1,8 @@
+## [2.0.15] - 2026-12-15
+
+- fix: run web ui and websocket together by default [Imam Ali Mustofa]
+- fix: handle string cart quantities without recalculating payload [Imam Ali Mustofa]
+
 ## [2.0.14] - 2026-12-13
 
 - feat: add legacy payload compatibility [Imam Ali Mustofa]
