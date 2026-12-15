@@ -50,6 +50,8 @@ This starts both services in one process:
 - Web UI: `http://localhost:1100`
 - WebSocket: `ws://localhost:1945`
 
+To update, re-run the same install command. The installer stops a running instance (if any) and preserves `config/printer-settings.json`.
+
 ### Windows
 
 1. Download the `eps-windows-bundle` archive from the [Releases](https://github.com/darkterminal/escpos-printer-server/releases) page.

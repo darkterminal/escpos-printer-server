@@ -62,6 +62,55 @@ fi
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
+
+stop_and_clean_install() {
+  local dir="$1"
+  local backup_config=""
+
+  if [ ! -d "$dir" ]; then
+    return 0
+  fi
+
+  echo "Existing installation found at: $dir"
+
+  if [ -f "$dir/config/printer-settings.json" ]; then
+    backup_config="$TMP_DIR/printer-settings.json"
+    cp "$dir/config/printer-settings.json" "$backup_config"
+    echo "Backed up printer config."
+  fi
+
+  if [ -f "$dir/eps.phar" ] && command -v php >/dev/null 2>&1; then
+    echo "Stopping running server (if any)..."
+    (cd "$dir" && php eps.phar stop >/dev/null 2>&1) || true
+  elif [ -f "$dir/eps" ] && command -v php >/dev/null 2>&1; then
+    echo "Stopping running server (if any)..."
+    (cd "$dir" && php eps stop >/dev/null 2>&1) || true
+  fi
+
+  if [ -f "$dir/logs/workerman.pid" ]; then
+    local pid
+    pid="$(cat "$dir/logs/workerman.pid" 2>/dev/null || true)"
+    if [ -n "${pid:-}" ] && kill -0 "$pid" >/dev/null 2>&1; then
+      echo "Stopping process $pid..."
+      kill "$pid" >/dev/null 2>&1 || true
+      sleep 1
+      if kill -0 "$pid" >/dev/null 2>&1; then
+        kill -9 "$pid" >/dev/null 2>&1 || true
+      fi
+    fi
+  fi
+
+  echo "Removing existing installation directory..."
+  rm -rf "$dir"
+
+  if [ -n "$backup_config" ] && [ -f "$backup_config" ]; then
+    mkdir -p "$dir/config"
+    cp "$backup_config" "$dir/config/printer-settings.json"
+    echo "Restored printer config."
+  fi
+}
+
+stop_and_clean_install "$INSTALL_DIR"
 curl -fsSL -o "${TMP_DIR}/eps-unix-bundle.zip" "$ASSET_URL"
 mkdir -p "$INSTALL_DIR"
 unzip -q "${TMP_DIR}/eps-unix-bundle.zip" -d "$INSTALL_DIR"

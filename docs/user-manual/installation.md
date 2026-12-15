@@ -36,6 +36,16 @@ After installing via `eps-install.bat`, the Windows services run the server and 
 - Web GUI: `http://localhost:1100`
 - WebSocket: `ws://localhost:1945`
 
+## Update / Upgrade
+
+Re-run the same install command. The installer stops a running instance (if any), replaces the installation directory, and restores the existing `config/printer-settings.json` when present.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/darkterminal/escpos-printer-server/main/scripts/install.sh | bash
+cd ~/.local/share/escpos-printer-server
+./eps
+```
+
 ## Run
 
 ```bash
