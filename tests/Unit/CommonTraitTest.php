@@ -48,3 +48,32 @@ test('makeWrapText returns at least one line ending with a newline', function ()
     expect($wrapped)->not->toBeEmpty()
         ->and(str_ends_with($wrapped, "\n"))->toBeTrue();
 });
+
+test('makeWrappedAlignText keeps short values on one line', function () {
+    $helper = new class
+    {
+        use CommonTrait;
+    };
+
+    $aligned = $helper->makeWrappedAlignText('No. TRX : ', 'TRX-001', 40);
+    $lines = array_values(array_filter(explode("\n", $aligned), static fn (string $line): bool => $line !== ''));
+
+    expect($lines)->toHaveCount(1)
+        ->and(strlen($lines[0]))->toBe(40);
+});
+
+test('makeWrappedAlignText wraps long values across lines', function () {
+    $helper = new class
+    {
+        use CommonTrait;
+    };
+
+    $aligned = $helper->makeWrappedAlignText('No. TRX : ', 'PELANGGAN-UMUM-2612-0000P44579-VERY-LONG', 40);
+    $lines = array_values(array_filter(explode("\n", $aligned), static fn (string $line): bool => $line !== ''));
+
+    expect(count($lines))->toBeGreaterThan(1);
+
+    foreach ($lines as $line) {
+        expect(strlen($line))->toBe(40);
+    }
+});

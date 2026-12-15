@@ -34,6 +34,28 @@ trait CommonTrait
     }
 
     /**
+     * Create aligned text for two columns, wrapping long values to keep layout tidy.
+     */
+    public function makeWrappedAlignText(string $label, string $value, int $maxWidth): string
+    {
+        $labelWidth = (int) floor($maxWidth / 2);
+        $valueWidth = $maxWidth - $labelWidth;
+
+        $labelLines = explode("\n", wordwrap($label, $labelWidth, "\n", true));
+        $valueLines = explode("\n", wordwrap($value, $valueWidth, "\n", true));
+        $lineCount = max(count($labelLines), count($valueLines));
+        $lines = [];
+
+        for ($i = 0; $i < $lineCount; $i++) {
+            $left = str_pad($labelLines[$i] ?? '', $labelWidth);
+            $right = str_pad($valueLines[$i] ?? '', $valueWidth, ' ', STR_PAD_LEFT);
+            $lines[] = $left . $right;
+        }
+
+        return implode("\n", $lines) . "\n";
+    }
+
+    /**
      * Create content with word wrapping for two columns
      */
     public function makeWrapText(string $kolom1, string $kolom2, string $template = 'epson'): string

@@ -345,33 +345,37 @@ class ReceiptPrinter
 
         $custom_lang = $printerSettings['custom_language'] ?? [];
 
-        $printer->text($this->makeAlignText(
+        $printer->text($this->makeWrappedAlignText(
             ($custom_lang['operator'] ?? 'Operator') . " : ",
-            $receiptData['full_name'] . $more_new_line,
+            $receiptData['full_name'],
             $column_width
         ));
+        $printer->text($more_new_line);
 
         $date_transaction = $receiptData['transaction']['date_transaction'] !== date('Y-m-d')
             ? $receiptData['transaction']['date_transaction']
             : date('Y-m-d');
 
-        $printer->text($this->makeAlignText(
+        $printer->text($this->makeWrappedAlignText(
             ($custom_lang['time'] ?? 'Time') . " : ",
-            $date_transaction . ' ' . date('H:i:s') . $more_new_line,
+            $date_transaction . ' ' . date('H:i:s'),
             $column_width
         ));
+        $printer->text($more_new_line);
 
-        $printer->text($this->makeAlignText(
+        $printer->text($this->makeWrappedAlignText(
             ($custom_lang['transaction_number'] ?? 'Transaction Number') . " : ",
-            $receiptData['transaction']['transaction'] . $more_new_line,
+            $receiptData['transaction']['transaction'],
             $column_width
         ));
+        $printer->text($more_new_line);
 
-        $printer->text($this->makeAlignText(
+        $printer->text($this->makeWrappedAlignText(
             ($custom_lang['customer_name'] ?? 'Customer Name') . " : ",
-            ($receiptData['transaction']['customer_name'] ?? 'Walk-in Customer') . $more_new_line,
+            ($receiptData['transaction']['customer_name'] ?? 'Walk-in Customer'),
             $column_width
         ));
+        $printer->text($more_new_line);
 
         $printer->text($divider);
         $printer->setEmphasis(false);
