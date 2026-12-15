@@ -1,3 +1,8 @@
+## [2.0.17] - 2026-12-16
+
+- fix: preserve config during unix bundle reinstall [Imam Ali Mustofa]
+- fix: wrap long transaction details on receipt [Imam Ali Mustofa]
+
 ## [2.0.16] - 2026-12-15
 
 - fix: store runtime logs outside phar archive [Imam Ali Mustofa]
