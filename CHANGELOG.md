@@ -1,3 +1,7 @@
+## [2.0.16] - 2026-12-15
+
+- fix: store runtime logs outside phar archive [Imam Ali Mustofa]
+
 ## [2.0.15] - 2026-12-15
 
 - fix: run web ui and websocket together by default [Imam Ali Mustofa]
