@@ -177,8 +177,9 @@ class Server implements PrinterServer
         $ws->onMessage = fn($conn, $data) => $this->onMessage($conn, $data);
         $ws->onClose = fn($conn) => $this->onClose($conn);
 
-        Worker::$stdoutFile = "{$this->logDirectory}". DIRECTORY_SEPARATOR ."stdout_ws.log";
-        Worker::$logFile = "{$this->logDirectory}". DIRECTORY_SEPARATOR ."workerman_ws.log";
+        $logDirectory = $this->getLogDirectory();
+        Worker::$stdoutFile = $logDirectory . DIRECTORY_SEPARATOR . 'stdout_ws.log';
+        Worker::$logFile = $logDirectory . DIRECTORY_SEPARATOR . 'workerman_ws.log';
         Worker::runAll();
     }
 
@@ -226,8 +227,9 @@ class Server implements PrinterServer
             $connection->send(new Response(404, [], 'Not Found'));
         };
 
-        Worker::$stdoutFile = "{$this->logDirectory}/stdout_http.log";
-        Worker::$logFile = "{$this->logDirectory}/workerman_http.log";
+        $logDirectory = $this->getLogDirectory();
+        Worker::$stdoutFile = $logDirectory . DIRECTORY_SEPARATOR . 'stdout_http.log';
+        Worker::$logFile = $logDirectory . DIRECTORY_SEPARATOR . 'workerman_http.log';
         Worker::runAll();
     }
 
@@ -237,9 +239,10 @@ class Server implements PrinterServer
         $ws_worker = new Worker("websocket://{$this->host}:{$this->port}");
         $ws_worker->name = "EscposPrinterServer";
 
-        Worker::$stdoutFile = $this->logDirectory . DIRECTORY_SEPARATOR . 'stdout.log';
-        Worker::$logFile = $this->logDirectory . DIRECTORY_SEPARATOR . 'workerman.log';
-        Worker::$pidFile = $this->logDirectory . DIRECTORY_SEPARATOR . 'workerman.pid';
+        $logDirectory = $this->getLogDirectory();
+        Worker::$stdoutFile = $logDirectory . DIRECTORY_SEPARATOR . 'stdout.log';
+        Worker::$logFile = $logDirectory . DIRECTORY_SEPARATOR . 'workerman.log';
+        Worker::$pidFile = $logDirectory . DIRECTORY_SEPARATOR . 'workerman.pid';
 
         // Emitted when new connection come
         $ws_worker->onConnect = function ($connection): void {

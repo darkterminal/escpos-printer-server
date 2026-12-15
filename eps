@@ -7,7 +7,9 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 $host = '0.0.0.0';
 $port = 1945;
-$logs = __DIR__ . DIRECTORY_SEPARATOR . 'logs';
+$pharPath = \Phar::running(false);
+$baseDir = $pharPath !== '' ? dirname($pharPath) : __DIR__;
+$logs = $baseDir . DIRECTORY_SEPARATOR . 'logs';
 $role = 'all';
 
 $args = $argv;

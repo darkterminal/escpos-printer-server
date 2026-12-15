@@ -9,78 +9,56 @@ trait LoggerTrait
      * Log directory path
      * @var string
      */
-    protected $logDirectory = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'logs'; // Adjusted path relative to src
+    protected string $logDirectory = '';
+
+    private function resolveLogDirectory(): string
+    {
+        if ($this->logDirectory !== '') {
+            return $this->logDirectory;
+        }
+
+        $phar = class_exists('Phar') ? \Phar::running(false) : '';
+        $baseDir = $phar !== '' ? dirname($phar) : dirname(__DIR__, 2);
+
+        return $baseDir . DIRECTORY_SEPARATOR . 'logs';
+    }
 
     /**
      * Log a message with specified type
-     *
-     * @param string $message
-     * @param string $type
-     * @return void
      */
     private function log(string $message, string $type = 'INFO'): void
     {
         $timestamp = date('Y-m-d H:i:s');
         $logEntry = "[$timestamp] [$type] $message" . PHP_EOL;
 
-        $baseDir = class_exists('Phar') && \Phar::running(false) ? dirname(\Phar::running(false)) : __DIR__;
+        $logDirectory = $this->resolveLogDirectory();
+        $this->logDirectory = $logDirectory;
 
-        $this->logDirectory = dirname(dirname($baseDir)) . DIRECTORY_SEPARATOR . 'logs';
-
-        // Create log directory if it doesn't exist
-        if (!is_dir($this->logDirectory)) {
-            mkdir($this->logDirectory, 0777, true);
+        if (!is_dir($logDirectory)) {
+            mkdir($logDirectory, 0777, true);
         }
 
-        // Create log filename with current date
-        $filename = $this->logDirectory .  DIRECTORY_SEPARATOR . 'app_' . date('Y-m-d') . '.log';
-
-        // Write to log file
+        $filename = $logDirectory . DIRECTORY_SEPARATOR . 'app_' . date('Y-m-d') . '.log';
         file_put_contents($filename, $logEntry, FILE_APPEND | LOCK_EX);
 
-        // Also output to console for real-time monitoring
         echo $logEntry;
     }
 
-    /**
-     * Log error message
-     *
-     * @param string $message
-     * @return void
-     */
     public function error(string $message): void
     {
         $this->log($message, 'ERROR');
     }
 
-    /**
-     * Log info message
-     *
-     * @param string $message
-     * @return void
-     */
     public function info(string $message): void
     {
         $this->log($message, 'INFO');
     }
 
-    /**
-     * Log warning message
-     *
-     * @param string $message
-     * @return void
-     */
     public function warning(string $message): void
     {
         $this->log($message, 'WARNING');
     }
 
-    /**
-     * Log debug message
-     *
-     * @param string $message
-     * @return void
-     */
     public function debug(string $message): void
     {
         $this->log($message, 'DEBUG');
@@ -88,12 +66,20 @@ trait LoggerTrait
 
     /**
      * Set custom log directory
-     *
-     * @param string $directory
-     * @return void
      */
     public function setLogDirectory(string $directory): void
     {
         $this->logDirectory = rtrim($directory, DIRECTORY_SEPARATOR);
+    }
+
+    public function getLogDirectory(): string
+    {
+        $this->logDirectory = $this->resolveLogDirectory();
+
+        if (!is_dir($this->logDirectory)) {
+            mkdir($this->logDirectory, 0777, true);
+        }
+
+        return $this->logDirectory;
     }
 }
