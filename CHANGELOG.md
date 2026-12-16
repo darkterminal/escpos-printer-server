@@ -1,3 +1,7 @@
+## [2.0.18] - 2026-12-16
+
+- fix: handle windows runtime and printer name fallback [Imam Ali Mustofa]
+
 ## [2.0.17] - 2026-12-16
 
 - fix: preserve config during unix bundle reinstall [Imam Ali Mustofa]
