@@ -25,7 +25,8 @@ The WebSocket server expects a **single JSON object** as the print job request.
 | `interface`               | `string`        | Yes      | One of: `cups`, `ethernet`, `linux-usb`, `smb`, `windows-usb`, `windows-lpt`. |
 | `printer_host`            | `string`        | No       | Hostname or IP of the printer. |
 | `printer_port`            | `integer`       | No       | TCP port of the printer. Default `9100`. |
-| `template`                | `string`        | Yes      | `epson` or `custom`. |
+| `template`                | `string`        | Yes      | Printer profile (`epson` or `custom`) for font/column width. |
+| `layout`                  | `string`        | No       | Receipt layout. `receipt` (default) or `delivery_order`. Aliases: `surat_perintah_kirim`, `spk`, `delivery-order`. |
 | `pull_cash_drawer`        | `boolean`       | No       | When `true`, sends a pulse to open the cash drawer after printing. Default `false`. |
 | `line_feed_each_in_items` | `integer`       | No       | Empty lines after each cart item. Default `1`. |
 | `more_new_line`           | `integer`       | No       | Extra empty lines between sections. Default `0`. |
@@ -58,6 +59,9 @@ The WebSocket server expects a **single JSON object** as the print job request.
 | `paid`              | `number`              | No       | Amount paid by customer. |
 | `paid_return`       | `number`              | No       | Change/return amount (kembalian). Printed when payment is not credit. |
 | `payment`           | `string`              | No       | Payment type (for example `Cash`, `Credit`). |
+| `spk_number`        | `string`              | No       | Delivery order number. Printed when `layout` is `delivery_order`. |
+| `spk_sender`        | `string`              | No       | Delivery sender name. Printed when `layout` is `delivery_order`. |
+| `spk_date`          | `string`              | No       | Delivery order date. Printed when `layout` is `delivery_order`. |
 | `deposit`           | `number`              | No       | Deposit amount for credit transactions. |
 | `due_date`          | `string (YYYY-MM-DD)` | No       | Due date for credit transactions. |
 | `loan`              | `number`              | No       | Loan/remaining amount for credit transactions. Printed only when provided. |
@@ -104,6 +108,34 @@ Example with human-readable quantity:
 | `due_date`           | Due date label |
 | `saving`             | Deposit/saving label |
 | `loan`               | Loan label |
+| `spk_number`         | Delivery order number label (`delivery_order` layout) |
+| `spk_sender`         | Delivery sender label (`delivery_order` layout) |
+| `spk_date`           | Delivery order date label (`delivery_order` layout) |
+
+## Delivery order layout
+
+Set `printer_settings.layout` to `delivery_order` (or alias `surat_perintah_kirim`) to print SPK fields after the operator name.
+
+```json
+{
+  "printer_settings": {
+    "interface": "windows-usb",
+    "template": "epson",
+    "layout": "delivery_order"
+  },
+  "receipt_data": {
+    "full_name": "Zahwan Umam Latif",
+    "transaction": {
+      "date_transaction": "2026-12-10",
+      "transaction": "SPKG1-000000142",
+      "customer_name": "PAK YOYOK",
+      "spk_number": "SPKG1-000000142",
+      "spk_sender": "FERDO",
+      "spk_date": "2026-12-10"
+    }
+  }
+}
+```
 
 ## Examples
 

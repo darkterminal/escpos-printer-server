@@ -166,3 +166,22 @@ test('cart qty rejects non-number non-string values', function () {
     expect(fn () => PayloadValidator::validate($payload))
         ->toThrow(InvalidArgumentException::class, 'receipt_data.cart.0.qty');
 });
+
+test('layout defaults to receipt and accepts delivery_order', function () {
+    $payload = validPayload();
+
+    $validated = PayloadValidator::validate($payload);
+    expect($validated['printer_settings']['layout'])->toBe('receipt');
+
+    $payload['printer_settings']['layout'] = 'delivery_order';
+    $validated = PayloadValidator::validate($payload);
+    expect($validated['printer_settings']['layout'])->toBe('delivery_order');
+});
+
+test('unknown layout throws', function () {
+    $payload = validPayload();
+    $payload['printer_settings']['layout'] = 'invoice';
+
+    expect(fn () => PayloadValidator::validate($payload))
+        ->toThrow(InvalidArgumentException::class, 'printer_settings.layout');
+});

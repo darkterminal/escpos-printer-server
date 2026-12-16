@@ -192,6 +192,20 @@ final class PayloadNormalizer
             $settings['printer_name'] = $payload['printer_name'];
         }
 
+        if (isset($settings['layout']) && is_string($settings['layout'])) {
+            $layout = strtolower(trim($settings['layout']));
+            $layoutAliases = [
+                'receipt' => 'receipt',
+                'delivery_order' => 'delivery_order',
+                'delivery-order' => 'delivery_order',
+                'surat_perintah_kirim' => 'delivery_order',
+                'spk' => 'delivery_order',
+            ];
+            if (isset($layoutAliases[$layout])) {
+                $settings['layout'] = $layoutAliases[$layout];
+            }
+        }
+
         $language = is_array($settings['custom_language'] ?? null) ? $settings['custom_language'] : null;
         if ($language === null) {
             $payload['printer_settings'] = $settings;

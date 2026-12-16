@@ -9,6 +9,9 @@ final class PayloadValidator
     /** @var list<string> */
     private const INTERFACES = ['cups', 'ethernet', 'linux-usb', 'smb', 'windows-usb', 'windows-lpt'];
 
+    /** @var list<string> */
+    private const LAYOUTS = ['receipt', 'delivery_order'];
+
     /**
      * Validate a websocket payload and return a normalized copy of it.
      *
@@ -36,6 +39,7 @@ final class PayloadValidator
 
         $settings = array_replace([
             'template' => 'epson',
+            'layout' => 'receipt',
             'printer_host' => '',
             'printer_port' => 9100,
             'pull_cash_drawer' => false,
@@ -52,6 +56,10 @@ final class PayloadValidator
 
         if (!isset($settings['template']) || !is_string($settings['template']) || !in_array($settings['template'], ['epson', 'custom'], true)) {
             throw new \InvalidArgumentException('Invalid payload: printer_settings.template must be epson or custom');
+        }
+
+        if (!isset($settings['layout']) || !is_string($settings['layout']) || !in_array($settings['layout'], self::LAYOUTS, true)) {
+            throw new \InvalidArgumentException('Invalid payload: printer_settings.layout must be one of ' . implode(', ', self::LAYOUTS));
         }
 
         if (!is_string($settings['printer_host'])) {

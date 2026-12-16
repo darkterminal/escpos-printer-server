@@ -362,6 +362,7 @@ class ReceiptPrinter
         $printer->text($divider);
 
         $custom_lang = $printerSettings['custom_language'] ?? [];
+        $layout = $printerSettings['layout'] ?? 'receipt';
 
         $printer->text($this->makeWrappedAlignText(
             ($custom_lang['operator'] ?? 'Operator') . " : ",
@@ -369,6 +370,38 @@ class ReceiptPrinter
             $column_width
         ));
         $printer->text($more_new_line);
+
+        if ($layout === 'delivery_order') {
+            $spkNumber = $receiptData['transaction']['spk_number'] ?? null;
+            if (is_string($spkNumber) && trim($spkNumber) !== '') {
+                $printer->text($this->makeWrappedAlignText(
+                    ($custom_lang['spk_number'] ?? 'No. Surat Kirim') . " : ",
+                    $spkNumber,
+                    $column_width
+                ));
+                $printer->text($more_new_line);
+            }
+
+            $spkSender = $receiptData['transaction']['spk_sender'] ?? null;
+            if (is_string($spkSender) && trim($spkSender) !== '') {
+                $printer->text($this->makeWrappedAlignText(
+                    ($custom_lang['spk_sender'] ?? 'Nama Pengirim') . " : ",
+                    $spkSender,
+                    $column_width
+                ));
+                $printer->text($more_new_line);
+            }
+
+            $spkDate = $receiptData['transaction']['spk_date'] ?? null;
+            if (is_string($spkDate) && trim($spkDate) !== '') {
+                $printer->text($this->makeWrappedAlignText(
+                    ($custom_lang['spk_date'] ?? 'Tanggal SPK') . " : ",
+                    $spkDate,
+                    $column_width
+                ));
+                $printer->text($more_new_line);
+            }
+        }
 
         $date_transaction = $receiptData['transaction']['date_transaction'] !== date('Y-m-d')
             ? $receiptData['transaction']['date_transaction']

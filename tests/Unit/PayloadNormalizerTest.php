@@ -228,3 +228,32 @@ test('top-level printer_name is copied into printer_settings when missing', func
 
     expect($normalized['printer_settings']['printer_name'])->toBe('EPSON TM-U220 Receipt');
 });
+
+test('layout aliases normalize to delivery_order', function () {
+    $payload = [
+        'from' => 'posclient',
+        'printer_name' => 'EPSON TM-U220 Receipt',
+        'printer_settings' => [
+            'interface' => 'windows-usb',
+            'template' => 'epson',
+            'layout' => 'surat_perintah_kirim',
+        ],
+        'receipt_data' => [
+            'app_name' => 'TOKO A',
+            'full_name' => 'Kasir A',
+            'transaction' => [
+                'date_transaction' => '2026-12-10',
+                'transaction' => 'SPKG1-000000142',
+                'total_transaction' => 760000,
+            ],
+            'cart' => [
+                ['item_name' => 'TEPUNG COKRO', 'price' => 220000, 'qty' => 2],
+            ],
+        ],
+    ];
+
+    $normalized = PayloadNormalizer::normalize($payload);
+    $validated = PayloadValidator::validate($normalized);
+
+    expect($validated['printer_settings']['layout'])->toBe('delivery_order');
+});
