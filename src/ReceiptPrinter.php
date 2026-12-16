@@ -21,6 +21,7 @@ class ReceiptPrinter
 
     public array $receiptData;
     public array $printerSettings;
+    private string $printedAt = '';
 
     public function __construct() {}
 
@@ -30,6 +31,8 @@ class ReceiptPrinter
     public function printReceipt(): void
     {
         try {
+            $this->printedAt = date('Y-m-d H:i:s');
+
             // Validate receipt data
             $this->validateReceiptData($this->receiptData);
 
@@ -108,6 +111,8 @@ class ReceiptPrinter
     public function testPrinter(): void
     {
         try {
+            $this->printedAt = date('Y-m-d H:i:s');
+
             $connector = new DummyPrintConnector();
             CapabilityProfile::load("TSP600");
             $printer = new Printer($connector);
@@ -425,16 +430,14 @@ class ReceiptPrinter
             }
         }
 
-        $date_transaction = $receiptData['transaction']['date_transaction'] !== date('Y-m-d')
-            ? $receiptData['transaction']['date_transaction']
-            : date('Y-m-d');
+        $date_transaction = $receiptData['transaction']['date_transaction'];
 
         $transactionTime = $receiptData['transaction']['time_transaction']
             ?? $receiptData['transaction']['transaction_time']
             ?? null;
         $transactionDateTime = is_string($transactionTime) && trim($transactionTime) !== ''
             ? $date_transaction . ' ' . trim($transactionTime)
-            : $date_transaction . ' ' . date('H:i:s');
+            : $date_transaction;
 
         $printer->text($this->makeWrappedAlignText(
             ($custom_lang['time'] ?? 'Time') . " : ",
@@ -668,9 +671,10 @@ class ReceiptPrinter
             }
         }
 
+        $printedAt = $this->printedAt !== '' ? $this->printedAt : date('Y-m-d H:i:s');
         $printer->text($this->makeAlignText(
             $custom_lang['printed_at'] ?? 'Printed At',
-            date('Y-m-d H:i:s'),
+            $printedAt,
             $column_width
         ) . $more_new_line);
 
