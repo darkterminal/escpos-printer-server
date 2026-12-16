@@ -50,6 +50,7 @@ The WebSocket server expects a **single JSON object** as the print job request.
 | Key                 | Type                  | Required | Description |
 | ------------------- | --------------------- | -------- | ----------- |
 | `date_transaction`  | `string (YYYY-MM-DD)` | Yes      | Transaction date. |
+| `time_transaction`  | `string`              | No       | Transaction time (`HH:mm` / `HH:mm:ss`). When provided, the receipt detail time uses this value instead of print time. |
 | `transaction`       | `string`              | Yes      | Transaction number / invoice code. |
 | `total_transaction` | `number`              | Yes      | Grand total. |
 | `customer_name`     | `string`              | No       | Customer name. Defaults to `Walk-in Customer` when printed. |
@@ -62,6 +63,7 @@ The WebSocket server expects a **single JSON object** as the print job request.
 | `spk_number`        | `string`              | No       | Delivery order number. Printed when `layout` is `delivery_order`. |
 | `spk_sender`        | `string`              | No       | Delivery sender name. Printed when `layout` is `delivery_order`. |
 | `spk_date`          | `string`              | No       | Delivery order date. Printed when `layout` is `delivery_order`. |
+| `spk_time`          | `string`              | No       | Delivery order time. Printed with `spk_date` when `layout` is `delivery_order`. |
 | `deposit`           | `number`              | No       | Deposit amount for credit transactions. |
 | `due_date`          | `string (YYYY-MM-DD)` | No       | Due date for credit transactions. |
 | `loan`              | `number`              | No       | Loan/remaining amount for credit transactions. Printed only when provided. |
@@ -96,7 +98,8 @@ Example with human-readable quantity:
 | Key                  | Default / meaning |
 | -------------------- | ----------------- |
 | `operator`           | Cashier/operator label |
-| `time`               | Time label |
+| `time`               | Transaction time label |
+| `printed_at`         | Print time label (footer) |
 | `transaction_number` | Transaction number label |
 | `customer_name`      | Customer label |
 | `tax`                | Tax label |

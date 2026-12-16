@@ -410,9 +410,15 @@ class ReceiptPrinter
 
             $spkDate = $receiptData['transaction']['spk_date'] ?? null;
             if (is_string($spkDate) && trim($spkDate) !== '') {
+                $spkTime = $receiptData['transaction']['spk_time'] ?? null;
+                $spkDateTime = $this->formatSpkDate($spkDate);
+                if (is_string($spkTime) && trim($spkTime) !== '') {
+                    $spkDateTime .= ' ' . trim($spkTime);
+                }
+
                 $printer->text($this->makeWrappedAlignText(
                     ($custom_lang['spk_date'] ?? 'Tanggal SPK') . " : ",
-                    $this->formatSpkDate($spkDate),
+                    $spkDateTime,
                     $column_width
                 ));
                 $printer->text($more_new_line);
@@ -423,9 +429,16 @@ class ReceiptPrinter
             ? $receiptData['transaction']['date_transaction']
             : date('Y-m-d');
 
+        $transactionTime = $receiptData['transaction']['time_transaction']
+            ?? $receiptData['transaction']['transaction_time']
+            ?? null;
+        $transactionDateTime = is_string($transactionTime) && trim($transactionTime) !== ''
+            ? $date_transaction . ' ' . trim($transactionTime)
+            : $date_transaction . ' ' . date('H:i:s');
+
         $printer->text($this->makeWrappedAlignText(
             ($custom_lang['time'] ?? 'Time') . " : ",
-            $date_transaction . ' ' . date('H:i:s'),
+            $transactionDateTime,
             $column_width
         ));
         $printer->text($more_new_line);
@@ -654,6 +667,12 @@ class ReceiptPrinter
                 ) . $more_new_line);
             }
         }
+
+        $printer->text($this->makeAlignText(
+            $custom_lang['printed_at'] ?? 'Printed At',
+            date('Y-m-d H:i:s'),
+            $column_width
+        ) . $more_new_line);
 
         $printer->setEmphasis(false);
         $printer->feed(1);
