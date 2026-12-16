@@ -1,3 +1,7 @@
+## [2.0.20] - 2026-12-16
+
+- fix: format spk date and avoid duplicate delivery promo lines [Imam Ali Mustofa]
+
 ## [2.0.19] - 2026-12-16
 
 - feat: add delivery order receipt layout [Imam Ali Mustofa]
