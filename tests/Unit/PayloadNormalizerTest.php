@@ -197,3 +197,34 @@ test('testprinter without receipt_data gets a default receipt for web ui', funct
         ->and($validated['receipt_data']['transaction']['transaction'])->toBe('TEST-PRINT')
         ->and($validated['receipt_data']['cart'])->toHaveCount(1);
 });
+
+test('top-level printer_name is copied into printer_settings when missing', function () {
+    $payload = [
+        'from' => 'posclient',
+        'printer_name' => 'EPSON TM-U220 Receipt',
+        'printer_settings' => [
+            'interface' => 'windows-usb',
+            'printer_host' => '192.168.110.46',
+            'template' => 'epson',
+            'pull_cash_drawer' => false,
+            'line_feed_each_in_items' => 1,
+            'more_new_line' => 1,
+        ],
+        'receipt_data' => [
+            'app_name' => 'TOKO A',
+            'full_name' => 'Kasir A',
+            'transaction' => [
+                'date_transaction' => '2026-12-10',
+                'transaction' => 'SPKG1-000000142',
+                'total_transaction' => 760000,
+            ],
+            'cart' => [
+                ['item_name' => 'TEPUNG COKRO', 'price' => 220000, 'qty' => 2],
+            ],
+        ],
+    ];
+
+    $normalized = PayloadNormalizer::normalize($payload);
+
+    expect($normalized['printer_settings']['printer_name'])->toBe('EPSON TM-U220 Receipt');
+});

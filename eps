@@ -42,6 +42,66 @@ $server->setLogDirectory($logs);
 
 echo "Logs: $logs" . PHP_EOL;
 
+$isWindows = PHP_OS_FAMILY === 'Windows';
+
+if ($role === 'all' && $isWindows) {
+    $command = $argAndOptions['command'] ?? ($argv[count($argv) - 1] ?? 'start');
+    if (!is_string($command) || $command === '' || str_starts_with($command, '-')) {
+        $command = 'start';
+    }
+
+    $isStartCommand = in_array(strtolower($command), ['start', 'restart'], true);
+
+    echo "Windows detected: Workerman cannot run multiple workers in one process." . PHP_EOL;
+
+    if ($isStartCommand) {
+        echo "Starting WebSocket and Web UI as separate processes..." . PHP_EOL;
+
+        if (!is_dir($logs)) {
+            mkdir($logs, 0755, true);
+        }
+
+        $script = $pharPath !== '' ? $pharPath : __FILE__;
+        $httpArgs = [
+            PHP_BINARY,
+            $script,
+            '--role',
+            'http',
+            '--host',
+            $host,
+            '--log-dir',
+            $logs,
+            $command,
+        ];
+
+        $descriptorspec = [
+            0 => ['pipe', 'r'],
+            1 => ['file', $logs . DIRECTORY_SEPARATOR . 'http-launch.log', 'a'],
+            2 => ['file', $logs . DIRECTORY_SEPARATOR . 'http-launch.log', 'a'],
+        ];
+
+        $httpProcess = @proc_open($httpArgs, $descriptorspec, $pipes, $baseDir);
+        if (is_resource($httpProcess)) {
+            foreach ($pipes as $pipe) {
+                if (is_resource($pipe)) {
+                    fclose($pipe);
+                }
+            }
+            // Do not close the process handle; keep child running alongside WS.
+        } else {
+            echo "Warning: failed to start HTTP process automatically. Run this in another terminal:" . PHP_EOL;
+            echo "  " . PHP_BINARY . " " . $script . " --role http " . $command . PHP_EOL;
+        }
+
+        $role = 'ws';
+    } else {
+        echo "Use split roles on Windows:" . PHP_EOL;
+        echo "  " . PHP_BINARY . " " . ($pharPath !== '' ? $pharPath : __FILE__) . " --role ws " . $command . PHP_EOL;
+        echo "  " . PHP_BINARY . " " . ($pharPath !== '' ? $pharPath : __FILE__) . " --role http " . $command . PHP_EOL;
+        exit(1);
+    }
+}
+
 match ($role) {
     'ws', 'websocket' => (function () use ($server, $host, $port): void {
         echo "Starting WebSocket server on ws://{$host}:{$port}" . PHP_EOL;

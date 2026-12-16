@@ -207,20 +207,38 @@ class ReceiptPrinter
             throw new \Exception('Invalid printer interface: ' . ($settings['interface'] ?? 'none'));
         }
 
+        $printerName = $settings['printer_name'] ?? '';
+        if (!is_string($printerName) || trim($printerName) === '') {
+            $printerName = is_string($this->receiptData['printer_name'] ?? null) ? $this->receiptData['printer_name'] : '';
+        }
+        $printerName = is_string($printerName) ? trim($printerName) : '';
+
         switch ($settings['interface']) {
             case 'cups':
-                return new CupsPrintConnector($settings['printer_name']);
+                if ($printerName === '') {
+                    throw new \InvalidArgumentException('Invalid payload: printer_settings.printer_name is required for cups interface');
+                }
+                return new CupsPrintConnector($printerName);
             case 'ethernet':
-                $host = $settings['printer_host'] ?? $settings['printer_name'];
+                $host = $settings['printer_host'] ?? $printerName;
                 $port = $settings['printer_port'] ?? 9100;
-                return new NetworkPrintConnector($host, $port);
+                if (!is_string($host) || trim($host) === '') {
+                    throw new \InvalidArgumentException('Invalid payload: printer_settings.printer_host is required for ethernet interface');
+                }
+                return new NetworkPrintConnector($host, (int) $port);
             case 'linux-usb':
-                return new FilePrintConnector($settings['printer_name']);
+                if ($printerName === '') {
+                    throw new \InvalidArgumentException('Invalid payload: printer_settings.printer_name is required for linux-usb interface');
+                }
+                return new FilePrintConnector($printerName);
             case 'smb':
             case 'windows-usb':
             case 'windows-lpt':
             default:
-                return new WindowsPrintConnector($settings['printer_name']);
+                if ($printerName === '') {
+                    throw new \InvalidArgumentException('Invalid payload: printer_settings.printer_name is required for ' . $settings['interface'] . ' interface');
+                }
+                return new WindowsPrintConnector($printerName);
         }
     }
 

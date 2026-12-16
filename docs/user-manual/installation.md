@@ -28,13 +28,22 @@ On Linux/macOS, the default command runs both services in one process:
 
 1. Download the `eps-windows-bundle` archive from the [Release Page](https://github.com/darkterminal/escpos-printer-server/releases).
 2. Extract it somewhere on your system.
-3. Run `eps-install.bat` to install and start the `EPS-WS` and `EPS-HTTP` services via NSSM.
+3. Run `eps-install.bat` (as Administrator) to install and start the `EPS-WS` and `EPS-HTTP` services via NSSM.
 4. Need to uninstall? Run `eps-uninstall.bat`.
 
 After installing via `eps-install.bat`, the Windows services run the server and expose the same surface as the Linux/macOS bundle:
 
 - Web GUI: `http://localhost:1100`
 - WebSocket: `ws://localhost:1945`
+
+**Manual run (Windows):** Workerman on Windows cannot run multiple workers in one process. The recommended path is `eps-install.bat` (two services). If you run manually, use split roles in separate terminals:
+
+```powershell
+.\php\php.exe .\eps.phar --role ws start
+.\php\php.exe .\eps.phar --role http start
+```
+
+Running `.\php\php.exe .\eps.phar start` on Windows will auto-start the HTTP role as a separate background process and run WebSocket in the foreground.
 
 ## Update / Upgrade
 

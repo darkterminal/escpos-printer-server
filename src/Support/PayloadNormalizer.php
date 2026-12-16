@@ -186,6 +186,12 @@ final class PayloadNormalizer
         }
 
         $settings = $payload['printer_settings'];
+
+        if ((! isset($settings['printer_name']) || ! is_string($settings['printer_name']) || trim($settings['printer_name']) === '')
+            && isset($payload['printer_name']) && is_string($payload['printer_name']) && trim($payload['printer_name']) !== '') {
+            $settings['printer_name'] = $payload['printer_name'];
+        }
+
         $language = is_array($settings['custom_language'] ?? null) ? $settings['custom_language'] : null;
         if ($language === null) {
             $payload['printer_settings'] = $settings;
