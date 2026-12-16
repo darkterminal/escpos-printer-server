@@ -41,9 +41,19 @@ if "%EPS_AUTH_TOKEN%"=="" (
     echo Remote WebSocket/config clients need the same token in the service environment and in every client.
 )
 
+if "%EPS_TIMEZONE%"=="" (
+    echo Note: EPS_TIMEZONE is not set. Printed At will use the PHP/server timezone.
+    echo       Set EPS_TIMEZONE (example: Asia/Jakarta) before starting if Printed At is wrong.
+)
+
 echo Installing EPS as Windows services...
 "%NSSM%" install EPS-WS "%PHP%" "%EPS%" --role ws
 "%NSSM%" install EPS-HTTP "%PHP%" "%EPS%" --role http
+
+if not "%EPS_TIMEZONE%"=="" (
+    "%NSSM%" set EPS-WS AppEnvironmentExtra EPS_TIMEZONE=%EPS_TIMEZONE%
+    "%NSSM%" set EPS-HTTP AppEnvironmentExtra EPS_TIMEZONE=%EPS_TIMEZONE%
+)
 
 "%NSSM%" start EPS-WS
 "%NSSM%" start EPS-HTTP

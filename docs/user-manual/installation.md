@@ -55,6 +55,24 @@ cd ~/.local/share/escpos-printer-server
 ./eps
 ```
 
+## Timezone (Printed At)
+
+Before starting the server after installation, set `EPS_TIMEZONE` if the host PHP timezone is not correct. `Printed At` on receipts uses the server timezone.
+
+```bash
+export EPS_TIMEZONE=Asia/Jakarta
+./eps
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:EPS_TIMEZONE = "Asia/Jakarta"
+.\php\php.exe .\eps.phar --role ws start
+```
+
+If `EPS_TIMEZONE` is not set, the server will print a warning and use the current PHP timezone.
+
 ## Run
 
 ```bash

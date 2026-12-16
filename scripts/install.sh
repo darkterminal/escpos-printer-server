@@ -119,6 +119,7 @@ chmod +x "${INSTALL_DIR}/eps" "${INSTALL_DIR}/eps.phar" 2>/dev/null || chmod +x 
 echo "ESC/POS Printer Server installed to: ${INSTALL_DIR}"
 echo "Next steps:"
 echo "  cd ${INSTALL_DIR}"
+echo "  export EPS_TIMEZONE=Asia/Jakarta   # optional, recommended if Printed At timezone is wrong"
 echo "  ./eps"
 echo "  # Web UI:    http://localhost:1100"
 echo "  # WebSocket: ws://localhost:1945"

@@ -5,6 +5,19 @@ use Darkterminal\EscposPrinterServer\Server;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+$epsTimezone = getenv('EPS_TIMEZONE');
+if (is_string($epsTimezone) && trim($epsTimezone) !== '') {
+    $epsTimezone = trim($epsTimezone);
+    if (!@date_default_timezone_set($epsTimezone)) {
+        fwrite(STDERR, "Invalid EPS_TIMEZONE: {$epsTimezone}" . PHP_EOL);
+        exit(1);
+    }
+} else {
+    $currentTimezone = date_default_timezone_get();
+    fwrite(STDERR, "Note: EPS_TIMEZONE is not set. Using PHP timezone '{$currentTimezone}'." . PHP_EOL);
+    fwrite(STDERR, "      Set EPS_TIMEZONE (example: Asia/Jakarta) before starting if Printed At is wrong." . PHP_EOL);
+}
+
 $host = '0.0.0.0';
 $port = 1945;
 $pharPath = \Phar::running(false);
