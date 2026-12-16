@@ -196,6 +196,22 @@ class ReceiptPrinter
         }
     }
 
+    protected function formatSpkDate(string $value): string
+    {
+        $trimmed = trim($value);
+
+        if (preg_match('/^(\d{4}-\d{2}-\d{2})/', $trimmed, $matches) === 1) {
+            return $matches[1];
+        }
+
+        $timestamp = strtotime($trimmed);
+        if ($timestamp !== false) {
+            return date('Y-m-d', $timestamp);
+        }
+
+        return $trimmed;
+    }
+
     /**
      * Create printer connector based on settings
      */
@@ -396,7 +412,7 @@ class ReceiptPrinter
             if (is_string($spkDate) && trim($spkDate) !== '') {
                 $printer->text($this->makeWrappedAlignText(
                     ($custom_lang['spk_date'] ?? 'Tanggal SPK') . " : ",
-                    $spkDate,
+                    $this->formatSpkDate($spkDate),
                     $column_width
                 ));
                 $printer->text($more_new_line);
@@ -472,6 +488,11 @@ class ReceiptPrinter
             return;
         }
 
+        $promoLines = $this->filterPromoLines($receiptData, $printerSettings);
+        if ($promoLines === []) {
+            return;
+        }
+
         $fontSettings = $this->getFontSettings($printerSettings['template']);
         $column_width = ($printerSettings['template'] === 'epson') ? 40 : 48;
         $divider = str_repeat("-", $column_width) . "\n";
@@ -484,12 +505,58 @@ class ReceiptPrinter
         $printer->setEmphasis(true);
         $printer->text($divider);
 
-        foreach ($receiptData['promo'] as $promo) {
+        foreach ($promoLines as $promo) {
             $printer->text(wordwrap($promo, 35, "\n") . "\n\n");
         }
 
         $printer->setEmphasis(false);
         $printer->feed(3);
+    }
+
+    /**
+     * @param array<string,mixed> $receiptData
+     * @param array<string,mixed> $printerSettings
+     * @return list<string>
+     */
+    protected function filterPromoLines(array $receiptData, array $printerSettings): array
+    {
+        $lines = [];
+        $layout = $printerSettings['layout'] ?? 'receipt';
+        $transaction = is_array($receiptData['transaction'] ?? null) ? $receiptData['transaction'] : [];
+
+        $spkNumber = is_string($transaction['spk_number'] ?? null) ? trim($transaction['spk_number']) : '';
+        $spkSender = is_string($transaction['spk_sender'] ?? null) ? trim($transaction['spk_sender']) : '';
+
+        foreach (($receiptData['promo'] ?? []) as $promo) {
+            if (!is_string($promo)) {
+                continue;
+            }
+
+            $trimmed = trim($promo);
+            if ($trimmed === '') {
+                continue;
+            }
+
+            if ($layout === 'delivery_order') {
+                $normalized = strtolower($trimmed);
+
+                if ($spkNumber !== '' && str_contains($normalized, strtolower($spkNumber))) {
+                    if (str_starts_with($normalized, 'spk') || str_contains($normalized, 'surat kirim') || str_contains($normalized, 'no surat')) {
+                        continue;
+                    }
+                }
+
+                if ($spkSender !== '' && str_contains($normalized, strtolower($spkSender))) {
+                    if (str_starts_with($normalized, 'pengirim') || str_contains($normalized, 'nama pengirim')) {
+                        continue;
+                    }
+                }
+            }
+
+            $lines[] = $promo;
+        }
+
+        return $lines;
     }
 
     /**
