@@ -1,3 +1,7 @@
+## [2.0.21] - 2026-12-16
+
+- fix: separate transaction time from print time [Imam Ali Mustofa]
+
 ## [2.0.20] - 2026-12-16
 
 - fix: format spk date and avoid duplicate delivery promo lines [Imam Ali Mustofa]
