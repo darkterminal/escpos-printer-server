@@ -7,6 +7,7 @@
     "printer_host": "localhost",
     "printer_port": 1100,
     "template": "epson",
+    "layout": "receipt",
     "pull_cash_drawer": true,
     "line_feed_each_in_items": 1,
     "more_new_line": 0,
@@ -26,12 +27,17 @@
       "customer_name": "Nama Pelanggan",
       "tax": "Pajak",
       "member": "Diskon Member",
+      "discount": "Discount",
       "total": "Total Belanja",
       "paid": "Tunai",
       "return": "Kembalian",
       "due_date": "Jatuh Tempo",
       "saving": "Tabungan",
-      "loan": "Piutang"
+      "loan": "Piutang",
+      "spk_number": "No. Surat Kirim",
+      "spk_sender": "Nama Pengirim",
+      "spk_date": "Tanggal SPK",
+      "printed_at": "Dicetak"
     }
   }
 }

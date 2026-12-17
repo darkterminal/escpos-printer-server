@@ -88,6 +88,16 @@ Optional role-specific modes (useful for service managers or Windows-style split
 ./eps --role http   # Web UI/HTTP only
 ```
 
+You can override host/ports with CLI args or environment variables:
+
+```bash
+EPS_HOST=0.0.0.0 EPS_WS_PORT=1945 EPS_HTTP_PORT=1100 ./eps
+# or
+./eps --host 0.0.0.0 --port 1945 --http-port 1100
+```
+
+If a configured port is already in use, EPS will increment that port until an available one is found and print the selected port.
+
 > The Linux/macOS bundle includes a bash `eps` launcher that runs `eps.phar`. From a source checkout, use `./eps` (or `php eps`) with the same options.
 
 ## Next steps

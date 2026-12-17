@@ -25,11 +25,13 @@ class Server implements PrinterServer
     public function __construct(
         public ?string $host = '0.0.0.0',
         public ?int $port = 1945,
-        ?string $configDir = null
+        ?string $configDir = null,
+        public ?int $httpPort = 1100
     )
     {
         $this->host = $host;
         $this->port = $port;
+        $this->httpPort = $httpPort;
 
         $phar = \Phar::running(false);
         $base = $phar !== '' ? dirname($phar) : dirname(__DIR__);
@@ -185,14 +187,15 @@ class Server implements PrinterServer
 
     public function runHttpOnly(): void
     {
-        $http = new Worker("http://{$this->host}:1100");
+        $http = new Worker("http://{$this->host}:{$this->httpPort}");
         $http->name = 'EscposHTTP';
         $http->count = 1;
 
         $configFile = $this->configFile;
         $settingsPage = $this->settingsPage;
+        $wsPort = $this->port;
 
-        $http->onMessage = function ($connection, Request $req) use ($configFile, $settingsPage) {
+        $http->onMessage = function ($connection, Request $req) use ($configFile, $settingsPage, $wsPort) {
             $path = $req->path();
             if ($path === '/' || $path === '/settings' || $path === '/index.html') {
                 if (!file_exists($settingsPage)) {
@@ -201,6 +204,8 @@ class Server implements PrinterServer
                 }
                 $html = file_get_contents($settingsPage);
                 $html = str_replace('__EPS_TOKEN_JSON__', json_encode(Auth::token() ?? ''), $html);
+                $html = str_replace('__EPS_WS_PORT__', (string) $wsPort, $html);
+                $html = str_replace('__EPS_HTTP_PORT__', (string) $this->httpPort, $html);
                 $connection->send(new Response(200, ['Content-Type' => 'text/html'], $html));
                 return;
             }
@@ -260,14 +265,15 @@ class Server implements PrinterServer
         };
         
         // === HTTP SERVER ===
-        $http_worker = new Worker("http://{$this->host}:1100");
+        $http_worker = new Worker("http://{$this->host}:{$this->httpPort}");
         $http_worker->name = 'EscposWebGui';
         $http_worker->count = 1;
 
         $configFile = $this->configFile;
         $settingsPage = $this->settingsPage;
+        $wsPort = $this->port;
 
-        $http_worker->onMessage = function ($connection, Request $request) use ($configFile, $settingsPage) {
+        $http_worker->onMessage = function ($connection, Request $request) use ($configFile, $settingsPage, $wsPort) {
             $path = $request->path();
             $method = $request->method();
 
@@ -279,6 +285,8 @@ class Server implements PrinterServer
                 }
                 $html = file_get_contents($settingsPage);
                 $html = str_replace('__EPS_TOKEN_JSON__', json_encode(Auth::token() ?? ''), $html);
+                $html = str_replace('__EPS_WS_PORT__', (string) $wsPort, $html);
+                $html = str_replace('__EPS_HTTP_PORT__', (string) $this->httpPort, $html);
                 $connection->send(new Response(200, ['Content-Type' => 'text/html'], $html));
                 return;
             }

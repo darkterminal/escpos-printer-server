@@ -18,20 +18,21 @@
             --line-strong: #3b424c;
             --text: #e6e8eb;
             --muted: #8b949f;
-            --muted-2: #626c76;
+            --muted-2: #7a838d;
             --accent: #d97706;
-            --accent-soft: rgba(217, 119, 6, 0.14);
+            --accent-soft: rgba(217, 119, 6, 0.12);
             --ok: #3fb950;
-            --ok-soft: rgba(63, 185, 80, 0.13);
+            --ok-soft: rgba(63, 185, 80, 0.12);
             --danger: #f85149;
-            --danger-soft: rgba(248, 81, 73, 0.12);
+            --danger-soft: rgba(248, 81, 73, 0.10);
             --warn: #d29922;
-            --shadow: rgba(0, 0, 0, 0.35);
-            --radius: 2px;
+            --warn-soft: rgba(210, 153, 34, 0.12);
+            --radius: 8px;
+            --radius-sm: 6px;
+            --radius-xs: 5px;
             --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-            --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+            --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
         }
-
         *, *::before, *::after { box-sizing: border-box; }
         html { background: var(--bg); color: var(--text); }
         body {
@@ -39,306 +40,164 @@
             min-height: 100vh;
             font-family: var(--font-ui);
             background:
-                linear-gradient(180deg, rgba(217, 119, 6, 0.04), transparent 180px),
-                repeating-linear-gradient(
-                    0deg,
-                    transparent,
-                    transparent 31px,
-                    rgba(255,255,255,0.018) 31px,
-                    rgba(255,255,255,0.018) 32px
-                ),
-                repeating-linear-gradient(
-                    90deg,
-                    transparent,
-                    transparent 31px,
-                    rgba(255,255,255,0.018) 31px,
-                    rgba(255,255,255,0.018) 32px
-                ),
+                linear-gradient(180deg, rgba(217,119,6,0.03), transparent 220px),
+                repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(255,255,255,0.012) 31px, rgba(255,255,255,0.012) 32px),
+                repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(255,255,255,0.012) 31px, rgba(255,255,255,0.012) 32px),
                 var(--bg);
+            color: var(--text);
         }
-
-        .shell {
-            width: min(1180px, calc(100% - 32px));
-            margin: 24px auto 40px;
-        }
-
+        .shell { width: min(1280px, calc(100% - 32px)); margin: 20px auto 48px; }
         .topbar {
             display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 16px;
-            align-items: end;
-            padding: 20px 0 18px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 20px;
+            align-items: start;
+            padding: 18px 0 20px;
             border-bottom: 1px solid var(--line-strong);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
-
         .eyebrow {
+            margin: 0 0 10px;
             font-family: var(--font-mono);
             font-size: 11px;
-            letter-spacing: 0.18em;
+            letter-spacing: 0.16em;
             text-transform: uppercase;
             color: var(--accent);
-            margin: 0 0 10px;
         }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(28px, 5vw, 48px);
-            line-height: 0.95;
-            letter-spacing: -0.04em;
-            font-weight: 700;
-            text-transform: uppercase;
+        h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1; letter-spacing: -0.03em; font-weight: 700; }
+        .subtitle { margin: 10px 0 0; max-width: 72ch; color: var(--muted); font-size: 14px; line-height: 1.65; }
+        .topbar-right { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted-2); letter-spacing: 0.04em; }
+        .config-state {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
+            background: var(--bg-panel); font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.06em;
         }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted-2); flex: 0 0 auto; }
+        .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(63,185,80,0.10); }
+        .dot.warn { background: var(--warn); box-shadow: 0 0 0 3px rgba(210,153,34,0.10); }
+        .dot.err { background: var(--danger); box-shadow: 0 0 0 3px rgba(248,81,73,0.10); }
 
-        .subtitle {
-            margin: 10px 0 0;
-            max-width: 62ch;
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .status-cluster {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            align-items: flex-end;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
-            border: 1px solid var(--line-strong);
-            background: var(--bg-panel);
-            font-family: var(--font-mono);
-            font-size: 11px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--muted);
-            white-space: nowrap;
-        }
-
-        .badge::before {
-            content: "";
-            width: 7px;
-            height: 7px;
-            background: currentColor;
-            box-shadow: 0 0 0 3px rgba(255,255,255,0.03);
-        }
-
-        .badge.ok { color: var(--ok); border-color: rgba(63,185,80,0.35); background: var(--ok-soft); }
-        .badge.err { color: var(--danger); border-color: rgba(248,81,73,0.35); background: var(--danger-soft); }
-        .badge.warn { color: var(--warn); border-color: rgba(210,153,34,0.35); background: rgba(210,153,34,0.12); }
-
-        .meta {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--muted-2);
-            letter-spacing: 0.04em;
-        }
-
-        .layout {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 16px;
-        }
-
-        .panel {
-            background: linear-gradient(180deg, rgba(255,255,255,0.015), transparent 30%), var(--bg-panel);
-            border: 1px solid var(--line);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
-        }
-
-        .panel-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--line);
-            background: rgba(255,255,255,0.01);
-        }
-
-        .panel-title {
-            margin: 0;
-            font-family: var(--font-mono);
-            font-size: 12px;
-            font-weight: 500;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--text);
-        }
-
-        .panel-index {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--muted-2);
-        }
-
-        .panel-body { padding: 16px; }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-        }
-
-        .field { display: flex; flex-direction: column; gap: 7px; }
-        .field.full { grid-column: 1 / -1; }
-
-        label, .label {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        input[type="text"],
-        input[type="number"],
-        select {
-            width: 100%;
-            appearance: none;
-            border: 1px solid var(--line);
-            background: var(--bg-input);
-            color: var(--text);
-            padding: 11px 12px;
-            font: 500 14px/1.2 var(--font-ui);
-            outline: none;
-            transition: border-color 120ms ease, box-shadow 120ms ease;
-            border-radius: var(--radius);
-        }
-
-        input:focus, select:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-soft);
-        }
-
-        input::placeholder { color: #5f6772; }
-
-        .check {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 11px 12px;
-            border: 1px solid var(--line);
-            background: var(--bg-input);
-            min-height: 44px;
-        }
-
-        .check input {
-            width: 16px;
-            height: 16px;
-            margin: 0;
-            accent-color: var(--accent);
-        }
-
-        .check span {
-            font-size: 13px;
-            color: var(--text);
-        }
-
+        .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
         .stack { display: flex; flex-direction: column; gap: 16px; }
-
-        .list { display: flex; flex-direction: column; gap: 8px; }
-        .list-row { display: flex; gap: 8px; align-items: stretch; }
-        .list-row input { flex: 1; }
-
-        .btn {
-            appearance: none;
-            border: 1px solid var(--line-strong);
-            background: var(--bg-panel-alt);
-            color: var(--text);
-            padding: 10px 14px;
-            font: 600 12px/1 var(--font-mono);
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease;
-            border-radius: var(--radius);
-        }
-
-        .btn:hover { background: #20252c; border-color: #4b5563; }
-        .btn:active { transform: translateY(1px); }
-        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-
-        .btn-primary {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #111318;
-        }
-        .btn-primary:hover { background: #e08811; border-color: #e08811; }
-
-        .btn-ghost {
-            background: transparent;
-            color: var(--muted);
-        }
-        .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,0.03); }
-
-        .btn-danger {
-            color: var(--danger);
-            border-color: rgba(248,81,73,0.3);
-            background: rgba(248,81,73,0.04);
-            padding: 0 12px;
-            min-width: 44px;
-        }
-        .btn-danger:hover { background: var(--danger-soft); border-color: rgba(248,81,73,0.5); }
-
-        .btn-sm { padding: 8px 10px; font-size: 11px; }
-
-        .actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 20px;
-            padding-top: 18px;
-            border-top: 1px solid var(--line);
-        }
-
-        .status {
-            display: none;
-            margin-top: 16px;
-            padding: 12px 14px;
+        .panel {
+            background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent 40px), var(--bg-panel);
             border: 1px solid var(--line);
-            background: var(--bg-input);
-            font-family: var(--font-mono);
-            font-size: 12px;
-            line-height: 1.5;
-            color: var(--muted);
-            white-space: pre-wrap;
+            border-radius: var(--radius);
+            overflow: hidden;
         }
-        .status.show { display: block; }
-        .status.ok { color: var(--ok); border-color: rgba(63,185,80,0.3); background: var(--ok-soft); }
-        .status.err { color: var(--danger); border-color: rgba(248,81,73,0.3); background: var(--danger-soft); }
-        .status.warn { color: var(--warn); border-color: rgba(210,153,34,0.3); background: rgba(210,153,34,0.1); }
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+            padding: 16px 20px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,0.12);
+        }
+        .panel-title { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+        .panel-sub { margin: 5px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+        .panel-index { font-family: var(--font-mono); font-size: 11px; color: var(--muted-2); letter-spacing: 0.08em; white-space: nowrap; }
+        .panel-body { padding: 20px; }
 
+        .health-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .health-card {
+            padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-panel-alt);
+            min-width: 0;
+        }
+        .health-label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+        .health-value { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .health-detail { font-family: var(--font-mono); font-size: 11px; color: var(--muted-2); line-height: 1.5; word-break: break-word; }
+
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .field { min-width: 0; }
+        .field.full { grid-column: 1 / -1; }
+        label, .label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 500; color: #c9ced4; }
+        .help { margin-top: 6px; font-size: 11px; line-height: 1.55; color: var(--muted-2); }
+        .error-msg { margin-top: 6px; font-size: 11px; line-height: 1.5; color: #ff8f89; min-height: 1.2em; }
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%; min-width: 0;
+            padding: 10px 12px;
+            border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
+            background: var(--bg-input); color: var(--text);
+            font-family: var(--font-ui); font-size: 14px; line-height: 1.4;
+            outline: none; transition: border-color 120ms ease, box-shadow 120ms ease;
+        }
+        input::placeholder { color: #5e6772; }
+        input:hover, select:hover, textarea:hover { border-color: #59616d; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217,119,6,0.10); }
+        input.invalid, select.invalid { border-color: rgba(248,81,73,0.7); }
+        select {
+            appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, #8b949f 50%), linear-gradient(135deg, #8b949f 50%, transparent 50%);
+            background-position: calc(100% - 16px) calc(50% - 2px), calc(100% - 11px) calc(50% - 2px);
+            background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 34px;
+        }
+        .check { display: inline-flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--text); cursor: pointer; }
+        .check input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+        .btn {
+            appearance: none; border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
+            background: transparent; color: var(--text);
+            padding: 10px 14px; font-family: var(--font-ui); font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: background 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
+        }
+        .btn:hover:not(:disabled) { background: rgba(255,255,255,0.04); border-color: #6a737f; }
+        .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-primary { background: var(--accent-soft); border-color: rgba(217,119,6,0.55); color: #f3c77a; }
+        .btn-primary:hover:not(:disabled) { background: rgba(217,119,6,0.2); }
+        .btn-ghost { color: var(--muted); }
+        .btn-danger { color: #ff9a95; border-color: rgba(248,81,73,0.35); padding: 8px 10px; }
+        .btn-sm { padding: 8px 12px; font-size: 12px; }
+
+        .status-banner {
+            margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-xs); border: 1px solid var(--line);
+            background: #101216; color: var(--muted); font-size: 13px; line-height: 1.5; display: none;
+        }
+        .status-banner.show { display: block; }
+        .status-banner.ok { border-color: rgba(63,185,80,0.28); background: var(--ok-soft); color: #9be3a4; }
+        .status-banner.err { border-color: rgba(248,81,73,0.28); background: var(--danger-soft); color: #ffb0aa; }
+        .status-banner.warn { border-color: rgba(210,153,34,0.28); background: var(--warn-soft); color: #f0cc7a; }
+
+        .list { display: flex; flex-direction: column; gap: 10px; }
+        .list-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+        .lang-row { grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr) auto; }
+        .mono { font-family: var(--font-mono); }
+        .divider-note { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+        pre.payload {
+            margin: 0; padding: 14px; min-height: 220px; max-height: 420px; overflow: auto;
+            background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius-xs);
+            font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: #d7dce2; white-space: pre-wrap; word-break: break-word;
+        }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line);
+            border-radius: 999px; background: #101216; color: var(--muted); font-family: var(--font-mono); font-size: 11px;
+        }
         .foot {
-            margin-top: 16px;
-            padding: 14px 0 0;
-            border-top: 1px solid var(--line);
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--muted-2);
+            margin-top: 18px; padding: 14px 2px 0; border-top: 1px solid var(--line);
+            display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            font-family: var(--font-mono); font-size: 11px; color: var(--muted-2); letter-spacing: 0.05em;
         }
+        .hidden { display: none !important; }
 
-        @media (max-width: 940px) {
+        @media (max-width: 1100px) {
+            .health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .layout { grid-template-columns: 1fr; }
-            .topbar { grid-template-columns: 1fr; align-items: start; }
-            .status-cluster { align-items: flex-start; }
         }
-
-        @media (max-width: 640px) {
-            .shell { width: min(100% - 20px, 1180px); margin-top: 16px; }
-            .grid { grid-template-columns: 1fr; }
-            .panel-body, .panel-header { padding-left: 14px; padding-right: 14px; }
-            .actions { flex-direction: column; }
+        @media (max-width: 720px) {
+            .shell { width: min(1280px, calc(100% - 24px)); margin-top: 14px; }
+            .topbar { grid-template-columns: 1fr; }
+            .topbar-right { align-items: flex-start; }
+            .health-grid, .grid { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; align-items: stretch; }
             .actions .btn { width: 100%; }
-            .foot { flex-direction: column; }
+            .lang-row { grid-template-columns: 1fr; }
+            .list-row { grid-template-columns: 1fr; }
+            .btn-danger { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
         }
     </style>
 </head>
@@ -346,139 +205,260 @@
     <div class="shell">
         <header class="topbar">
             <div>
-                <p class="eyebrow">ESC/POS // Control Interface</p>
-                <h1>Printer<br>Configuration</h1>
-                <p class="subtitle">Operational settings for receipt output, device transport, and template localization. Changes are persisted to the local config endpoint.</p>
+                <p class="eyebrow">ESC/POS // Industrial Operations Console</p>
+                <h1>Printer Settings</h1>
+                <p class="subtitle">Configure transport, receipt layout, and WebSocket payload defaults. Verify connectivity explicitly before relying on physical print output.</p>
             </div>
-            <div class="status-cluster">
-                <div id="indicatorBadge" class="badge warn">WebSocket: Connecting</div>
-                <div class="meta">HTTP :1100 / WS :1945</div>
+            <div class="topbar-right">
+                <div id="configState" class="config-state"><span class="dot" id="configDot"></span><span id="configStateText">Loading config</span></div>
+                <div class="meta">HTTP :__EPS_HTTP_PORT__ / WS :__EPS_WS_PORT__</div>
             </div>
         </header>
 
-        <div class="layout">
-            <section class="panel">
-                <div class="panel-header">
-                    <h2 class="panel-title">Device Parameters</h2>
-                    <span class="panel-index">01</span>
+        <section class="panel" aria-labelledby="health-title">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title" id="health-title">Connection &amp; System Health</h2>
+                    <p class="panel-sub">WebSocket connectivity and printer readiness are tracked separately. A connected socket does not mean the printer can print.</p>
                 </div>
-                <div class="panel-body">
-                    <div class="grid">
-                        <div class="field full">
-                            <label for="printerName">Config Name</label>
-                            <input id="printerName" type="text" placeholder="IW-8001" />
-                        </div>
-
-                        <div class="field">
-                            <label for="printer_name">Printer Name</label>
-                            <input id="printer_name" type="text" placeholder="IW-8001" />
-                        </div>
-
-                        <div class="field">
-                            <label for="interface">Interface</label>
-                            <select id="interface">
-                                <option value="ethernet">Ethernet</option>
-                                <option value="linux-usb">Linux USB</option>
-                                <option value="smb">SMB</option>
-                                <option value="windows-usb">Windows USB</option>
-                                <option value="windows-lpt">Windows LPT</option>
-                                <option value="cups">CUPS</option>
-                            </select>
-                        </div>
-
-                        <div class="field">
-                            <label for="printer_host">Printer Host</label>
-                            <input id="printer_host" type="text" placeholder="192.168.1.140" />
-                        </div>
-
-                        <div class="field">
-                            <label for="printer_port">Printer Port</label>
-                            <input id="printer_port" type="number" placeholder="9100" />
-                        </div>
-
-                        <div class="field">
-                            <label for="template">Template</label>
-                            <select id="template">
-                                <option value="epson">Epson</option>
-                                <option value="star">Star</option>
-                            </select>
-                        </div>
-
-                        <div class="field">
-                            <label for="line_feed_each_in_items">Line Feed / Item</label>
-                            <input id="line_feed_each_in_items" type="number" value="1" />
-                        </div>
-
-                        <div class="field">
-                            <label for="more_new_line">Extra New Lines</label>
-                            <input id="more_new_line" type="number" value="0" />
-                        </div>
-
-                        <div class="field full">
-                            <span class="label">Drawer Signal</span>
-                            <label class="check" for="pull_cash_drawer">
-                                <input type="checkbox" id="pull_cash_drawer" />
-                                <span>Pull cash drawer on receipt</span>
-                            </label>
-                        </div>
+                <span class="panel-index">00</span>
+            </div>
+            <div class="panel-body">
+                <div class="health-grid">
+                    <div class="health-card">
+                        <div class="health-label"><span class="dot" id="apiDot"></span>Config API</div>
+                        <div class="health-value" id="apiStatus">Unknown</div>
+                        <div class="health-detail" id="apiDetail">Local /api/config</div>
                     </div>
-
-                    <div class="actions">
-                        <button onclick="saveConfig()" class="btn btn-primary">Save Configuration</button>
-                        <button onclick="checkPrinter()" class="btn">Check Connection</button>
-                        <button onclick="testPrinter()" id="testBtn" class="btn btn-ghost">Send Test Print</button>
+                    <div class="health-card">
+                        <div class="health-label"><span class="dot" id="wsDot"></span>WebSocket</div>
+                        <div class="health-value" id="wsStatus">Connecting</div>
+                        <div class="health-detail" id="wsDetail">Waiting for socket.</div>
                     </div>
-
-                    <div id="statusBox" class="status">
-                        <span id="statusText"></span>
+                    <div class="health-card">
+                        <div class="health-label"><span class="dot" id="printerDot"></span>Printer Readiness</div>
+                        <div class="health-value" id="printerStatus">Not Tested</div>
+                        <div class="health-detail" id="printerDetail">Run "Check Printer" to verify transport/printer.</div>
+                    </div>
+                    <div class="health-card">
+                        <div class="health-label"><span class="dot" id="saveDot"></span>Configuration</div>
+                        <div class="health-value" id="saveStatus">Not loaded</div>
+                        <div class="health-detail" id="saveDetail">No saved changes in this session.</div>
                     </div>
                 </div>
-            </section>
+                <div class="actions">
+                    <button type="button" class="btn" id="reconnectBtn">Reconnect WebSocket</button>
+                    <button type="button" class="btn" id="checkBtn">Check Printer</button>
+                    <button type="button" class="btn btn-ghost" id="testBtn">Send Test Print</button>
+                </div>
+                <div id="statusBox" class="status-banner" role="status" aria-live="polite"><span id="statusText"></span></div>
+            </div>
+        </section>
 
+        <div class="layout" style="margin-top:16px;">
             <div class="stack">
-                <section class="panel">
+                <section class="panel" aria-labelledby="identity-title">
                     <div class="panel-header">
-                        <h2 class="panel-title">Receipt Header</h2>
-                        <span class="panel-index">02</span>
+                        <div>
+                            <h2 class="panel-title" id="identity-title">Device Identity</h2>
+                            <p class="panel-sub">Names used by the WebSocket payload and printer connector.</p>
+                        </div>
+                        <span class="panel-index">01</span>
                     </div>
                     <div class="panel-body">
-                        <div id="headerList" class="list"></div>
-                        <div class="actions" style="margin-top:14px;padding-top:14px;">
-                            <button onclick="addHeader()" class="btn btn-sm">+ Add Line</button>
+                        <div class="grid">
+                            <div class="field">
+                                <label for="printerName">Printer Name (Payload)</label>
+                                <input id="printerName" type="text" placeholder="IW-8001" autocomplete="off" />
+                                <div class="help">Top-level `printer_name` in the WebSocket payload.</div>
+                                <div class="error-msg" id="err-printerName"></div>
+                            </div>
+                            <div class="field">
+                                <label for="printer_name">Printer Device Name</label>
+                                <input id="printer_name" type="text" placeholder="IW-8001" autocomplete="off" />
+                                <div class="help">`printer_settings.printer_name` used by USB/LPT/CUPS/SMB connectors.</div>
+                                <div class="error-msg" id="err-printer_name"></div>
+                            </div>
                         </div>
                     </div>
                 </section>
 
-                <section class="panel">
+                <section class="panel" aria-labelledby="connection-title">
                     <div class="panel-header">
-                        <h2 class="panel-title">Receipt Footer</h2>
+                        <div>
+                            <h2 class="panel-title" id="connection-title">Connection Configuration</h2>
+                            <p class="panel-sub">Transport settings for the target printer. Fields shown depend on the selected interface.</p>
+                        </div>
+                        <span class="panel-index">02</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="grid">
+                            <div class="field">
+                                <label for="interface">Interface</label>
+                                <select id="interface">
+                                    <option value="ethernet">Ethernet</option>
+                                    <option value="linux-usb">Linux USB</option>
+                                    <option value="smb">SMB</option>
+                                    <option value="windows-usb">Windows USB</option>
+                                    <option value="windows-lpt">Windows LPT</option>
+                                    <option value="cups">CUPS</option>
+                                </select>
+                                <div class="help">Must match a supported connector value in the WebSocket protocol.</div>
+                            </div>
+                            <div class="field" id="field-host">
+                                <label for="printer_host">Printer Host / Address</label>
+                                <input id="printer_host" type="text" placeholder="192.168.1.150" autocomplete="off" />
+                                <div class="help" id="hostHelp">IP/hostname for network printers. For USB/LPT, keep existing value unless your setup needs it.</div>
+                                <div class="error-msg" id="err-printer_host"></div>
+                            </div>
+                            <div class="field" id="field-port">
+                                <label for="printer_port">Printer Port</label>
+                                <input id="printer_port" type="number" min="1" max="65535" step="1" placeholder="9100" />
+                                <div class="help">TCP port for network printing (default 9100).</div>
+                                <div class="error-msg" id="err-printer_port"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="print-title">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title" id="print-title">Print Configuration</h2>
+                            <p class="panel-sub">Layout/format behavior for receipts. `template` controls print profile; `layout` controls receipt structure.</p>
+                        </div>
                         <span class="panel-index">03</span>
                     </div>
                     <div class="panel-body">
+                        <div class="grid">
+                            <div class="field">
+                                <label for="template">Template (Profile)</label>
+                                <select id="template">
+                                    <option value="epson">Epson (40 col)</option>
+                                    <option value="custom">Custom (48 col)</option>
+                                </select>
+                                <div class="help">Printer profile for font/column width.</div>
+                            </div>
+                            <div class="field">
+                                <label for="layout">Layout</label>
+                                <select id="layout">
+                                    <option value="receipt">Receipt</option>
+                                    <option value="delivery_order">Delivery Order (SPK)</option>
+                                </select>
+                                <div class="help">Receipt structure. Delivery Order prints SPK fields after operator name.</div>
+                            </div>
+                            <div class="field">
+                                <label for="line_feed_each_in_items">Line Feed / Item</label>
+                                <input id="line_feed_each_in_items" type="number" min="0" step="1" value="1" />
+                                <div class="help">Blank lines after each cart item.</div>
+                                <div class="error-msg" id="err-line_feed_each_in_items"></div>
+                            </div>
+                            <div class="field">
+                                <label for="more_new_line">Extra New Lines</label>
+                                <input id="more_new_line" type="number" min="0" step="1" value="0" />
+                                <div class="help">Extra spacing between sections (profile-dependent).</div>
+                                <div class="error-msg" id="err-more_new_line"></div>
+                            </div>
+                            <div class="field full">
+                                <span class="label">Drawer Signal</span>
+                                <label class="check" for="pull_cash_drawer">
+                                    <input type="checkbox" id="pull_cash_drawer" />
+                                    <span>Pull cash drawer on receipt print</span>
+                                </label>
+                                <div class="help">Sends drawer pulse after print when enabled.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="stack">
+                <section class="panel" aria-labelledby="header-title">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title" id="header-title">Receipt Header</h2>
+                            <p class="panel-sub">Custom header lines (`custom_print_header`).</p>
+                        </div>
+                        <span class="panel-index">04</span>
+                    </div>
+                    <div class="panel-body">
+                        <div id="headerList" class="list"></div>
+                        <div class="divider-note">
+                            <button type="button" class="btn btn-sm" id="addHeaderBtn">+ Add Line</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="footer-title">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title" id="footer-title">Receipt Footer</h2>
+                            <p class="panel-sub">Custom footer lines (`custom_print_footer`).</p>
+                        </div>
+                        <span class="panel-index">05</span>
+                    </div>
+                    <div class="panel-body">
                         <div id="footerList" class="list"></div>
-                        <div class="actions" style="margin-top:14px;padding-top:14px;">
-                            <button onclick="addFooter()" class="btn btn-sm">+ Add Line</button>
+                        <div class="divider-note">
+                            <button type="button" class="btn btn-sm" id="addFooterBtn">+ Add Line</button>
                         </div>
                     </div>
                 </section>
             </div>
         </div>
 
-        <section class="panel" style="margin-top:16px;">
+        <section class="panel" style="margin-top:16px;" aria-labelledby="lang-title">
             <div class="panel-header">
-                <h2 class="panel-title">Language Map</h2>
-                <span class="panel-index">04</span>
+                <div>
+                    <h2 class="panel-title" id="lang-title">Language Map</h2>
+                    <p class="panel-sub">Overrides receipt labels (`custom_language`). Keys must match protocol fields.</p>
+                </div>
+                <span class="panel-index">06</span>
             </div>
             <div class="panel-body">
-                <div id="langList" class="grid"></div>
+                <div id="langList" class="list"></div>
                 <div class="actions">
-                    <button onclick="addLang()" class="btn btn-sm">+ Add Field</button>
+                    <button type="button" class="btn btn-sm" id="addLangBtn">+ Add Field</button>
                 </div>
             </div>
         </section>
 
+        <section class="panel" style="margin-top:16px;" aria-labelledby="payload-title">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title" id="payload-title">Payload Inspector</h2>
+                    <p class="panel-sub">Preview the WebSocket payload shape used by this console. Business `receipt_data` values come from POS clients.</p>
+                </div>
+                <span class="panel-index">07</span>
+            </div>
+            <div class="panel-body">
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <span class="pill" id="previewMode">Mode: posclient preview</span>
+                        <span class="pill" id="payloadValidity">Payload: valid</span>
+                    </div>
+                    <div class="toolbar-left">
+                        <button type="button" class="btn btn-sm" id="copyPayloadBtn">Copy JSON</button>
+                        <button type="button" class="btn btn-sm btn-ghost" id="refreshPreviewBtn">Refresh Preview</button>
+                    </div>
+                </div>
+                <pre id="payloadPreview" class="payload" aria-label="WebSocket payload preview"></pre>
+                <div class="help" style="margin-top:10px;">Note: preview is a payload simulation. `Printed At` is generated server-side at print time and is not sent by clients.</div>
+            </div>
+        </section>
+
+        <div class="panel" style="margin-top:16px;">
+            <div class="panel-body">
+                <div class="actions" style="margin-top:0;padding-top:0;border-top:0;">
+                    <button type="button" class="btn btn-primary" id="saveBtn" disabled>Save Configuration</button>
+                    <button type="button" class="btn" id="discardBtn" disabled>Discard Changes</button>
+                </div>
+                <div class="help" id="dirtyNote" style="margin-top:10px;">No unsaved changes.</div>
+            </div>
+        </div>
+
         <footer class="foot">
-            <span>ESC/POS PRINTER SERVER</span>
+            <span>ESC/POS PRINTER SERVER // WEBSOCKET PROTOCOL CONSOLE</span>
             <span>LOCAL CONFIG ENDPOINT /api/config</span>
         </footer>
     </div>
@@ -486,258 +466,548 @@
     <script>
         const apiBase = "/api/config";
         const wsProtocol = location.protocol === "https:" ? "wss" : "ws";
-        const wsPort = 1945;
+        const wsPort = Number("__EPS_WS_PORT__") || 1945;
         const wsUrl = `${wsProtocol}://${location.hostname}:${wsPort}`;
 
-        const indicator = document.getElementById("indicatorBadge");
-        const statusBox = document.getElementById("statusBox");
-        const statusText = document.getElementById("statusText");
-        const testBtn = document.getElementById("testBtn");
+        const els = {
+            statusBox: document.getElementById('statusBox'),
+            statusText: document.getElementById('statusText'),
+            saveBtn: document.getElementById('saveBtn'),
+            discardBtn: document.getElementById('discardBtn'),
+            checkBtn: document.getElementById('checkBtn'),
+            testBtn: document.getElementById('testBtn'),
+            reconnectBtn: document.getElementById('reconnectBtn'),
+            copyPayloadBtn: document.getElementById('copyPayloadBtn'),
+            refreshPreviewBtn: document.getElementById('refreshPreviewBtn'),
+            payloadPreview: document.getElementById('payloadPreview'),
+            payloadValidity: document.getElementById('payloadValidity'),
+            dirtyNote: document.getElementById('dirtyNote'),
+        };
+
+        const defaultLang = {
+            operator: "Operator",
+            time: "Time",
+            transaction_number: "Transaction Number",
+            customer_name: "Customer Name",
+            tax: "Tax",
+            member: "Member Discount",
+            discount: "Discount",
+            total: "Total",
+            paid: "Paid",
+            return: "Return",
+            due_date: "Due Date",
+            saving: "Deposit",
+            loan: "Loan",
+            spk_number: "No. Surat Kirim",
+            spk_sender: "Nama Pengirim",
+            spk_date: "Tanggal SPK",
+            printed_at: "Printed At"
+        };
 
         let ws = null;
         let wsConnected = false;
+        let loadedSnapshot = null;
+        let isSaving = false;
 
-        function setIndicator(state, text) {
-            indicator.className = "badge " + (state || "warn");
-            indicator.textContent = text;
+        function setDot(id, state) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.className = 'dot ' + (state || '');
+        }
+
+        function setHealth(kind, value, detail, state) {
+            document.getElementById(kind + 'Status').textContent = value;
+            document.getElementById(kind + 'Detail').textContent = detail;
+            setDot(kind + 'Dot', state);
+        }
+
+        function setConfigState(text, state) {
+            document.getElementById('configStateText').textContent = text;
+            setDot('configDot', state);
         }
 
         function showStatus(type, msg) {
-            statusBox.className = "status show " + (type || "");
-            statusText.textContent = msg;
+            els.statusBox.className = 'status-banner show ' + (type || '');
+            els.statusText.textContent = msg;
         }
 
-        async function loadConfig() {
-            try {
-                const res = await fetch(apiBase, { headers: { 'X-EPS-Token': EPS_TOKEN } });
-                const data = await res.json();
-                document.getElementById("printerName").value = data.printer_name || "";
-                document.getElementById("printer_name").value = data.printer_settings?.printer_name || "";
-                document.getElementById("interface").value = data.printer_settings?.interface || "ethernet";
-                document.getElementById("printer_host").value = data.printer_settings?.printer_host || "";
-                document.getElementById("printer_port").value = data.printer_settings?.printer_port || "";
-                document.getElementById("template").value = data.printer_settings?.template || "epson";
-                document.getElementById("line_feed_each_in_items").value = data.printer_settings?.line_feed_each_in_items ?? 1;
-                document.getElementById("more_new_line").value = data.printer_settings?.more_new_line ?? 0;
-                document.getElementById("pull_cash_drawer").checked = data.printer_settings?.pull_cash_drawer ?? true;
-                renderList("headerList", data.printer_settings?.custom_print_header || []);
-                renderList("footerList", data.printer_settings?.custom_print_footer || []);
-                renderLang(data.printer_settings?.custom_language || {});
-                showStatus("ok", "Configuration loaded.");
-            } catch (e) {
-                showStatus("err", "Failed to load config: " + e.message);
-            }
+        function clearStatus() {
+            els.statusBox.className = 'status-banner';
+            els.statusText.textContent = '';
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getList(id) {
+            return [...document.querySelectorAll(`#${id} .list-row input`)]
+                .map(i => i.value)
+                .filter(v => v.trim() !== '');
         }
 
         function renderList(id, items) {
             const container = document.getElementById(id);
-            container.innerHTML = "";
-            items.forEach(val => {
-                const row = document.createElement("div");
-                row.className = "list-row";
+            container.innerHTML = '';
+            (items || []).forEach(val => {
+                const row = document.createElement('div');
+                row.className = 'list-row';
                 row.innerHTML = `
-                    <input type="text" value="${val.replace(/"/g, "&quot;")}" />
-                    <button onclick="this.parentElement.remove()" class="btn btn-danger" aria-label="Remove">X</button>
+                    <input type="text" value="${escapeHtml(val)}" aria-label="${id} item" />
+                    <button type="button" class="btn btn-danger" aria-label="Remove line">X</button>
                 `;
+                row.querySelector('button').addEventListener('click', () => { row.remove(); markDirty(); refreshPayloadPreview(); });
+                row.querySelector('input').addEventListener('input', () => { markDirty(); refreshPayloadPreview(); });
                 container.appendChild(row);
             });
         }
-
-        function addHeader() { renderList("headerList", [...getList("headerList"), ""]); }
-        function addFooter() { renderList("footerList", [...getList("footerList"), ""]); }
-
-        function getList(id) {
-            return [...document.querySelectorAll(`#${id} input`)].map(i => i.value).filter(v => v.trim() !== "");
-        }
-
-        function renderLang(obj) {
-            const container = document.getElementById("langList");
-            container.innerHTML = "";
-            Object.entries(obj).forEach(([key, val]) => {
-                const row = document.createElement("div");
-                row.className = "list-row";
-                row.innerHTML = `
-                    <input type="text" value="${key}" placeholder="Key" />
-                    <input type="text" value="${val}" placeholder="Value" />
-                    <button onclick="this.parentElement.remove()" class="btn btn-danger" aria-label="Remove">X</button>
-                `;
-                container.appendChild(row);
-            });
-        }
-
-        function addLang() { renderLang({ ...getLang(), new_key: "" }); }
 
         function getLang() {
             const obj = {};
-            document.querySelectorAll("#langList .list-row").forEach(row => {
-                const [k, v] = row.querySelectorAll("input");
-                if (k.value.trim()) obj[k.value.trim()] = v.value;
+            document.querySelectorAll('#langList .list-row').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                const k = inputs[0]?.value.trim();
+                const v = inputs[1]?.value ?? '';
+                if (k) obj[k] = v;
             });
             return obj;
         }
 
-        async function saveConfig() {
-            const body = {
-                from: "testprinter",
-                printer_name: document.getElementById("printerName").value,
-                printer_settings: {
-                    printer_name: document.getElementById("printer_name").value,
-                    interface: document.getElementById("interface").value,
-                    printer_host: document.getElementById("printer_host").value,
-                    printer_port: parseInt(document.getElementById("printer_port").value) || 0,
-                    template: document.getElementById("template").value,
-                    pull_cash_drawer: document.getElementById("pull_cash_drawer").checked,
-                    line_feed_each_in_items: parseInt(document.getElementById("line_feed_each_in_items").value) || 0,
-                    more_new_line: parseInt(document.getElementById("more_new_line").value) || 0,
-                    custom_print_header: getList("headerList"),
-                    custom_print_footer: getList("footerList"),
-                    custom_language: getLang()
-                }
+        function renderLang(obj) {
+            const container = document.getElementById('langList');
+            container.innerHTML = '';
+            Object.entries(obj || {}).forEach(([key, val]) => {
+                const row = document.createElement('div');
+                row.className = 'list-row lang-row';
+                row.innerHTML = `
+                    <input type="text" value="${escapeHtml(key)}" placeholder="Key" aria-label="Language key" />
+                    <input type="text" value="${escapeHtml(val)}" placeholder="Value" aria-label="Language value" />
+                    <button type="button" class="btn btn-danger" aria-label="Remove field">X</button>
+                `;
+                row.querySelector('button').addEventListener('click', () => { row.remove(); markDirty(); refreshPayloadPreview(); });
+                row.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { markDirty(); refreshPayloadPreview(); }));
+                container.appendChild(row);
+            });
+        }
+
+        function buildPrinterSettings() {
+            return {
+                printer_name: document.getElementById('printer_name').value,
+                interface: document.getElementById('interface').value,
+                printer_host: document.getElementById('printer_host').value,
+                printer_port: parseInt(document.getElementById('printer_port').value, 10) || 0,
+                template: document.getElementById('template').value,
+                layout: document.getElementById('layout').value,
+                pull_cash_drawer: document.getElementById('pull_cash_drawer').checked,
+                line_feed_each_in_items: parseInt(document.getElementById('line_feed_each_in_items').value, 10) || 0,
+                more_new_line: parseInt(document.getElementById('more_new_line').value, 10) || 0,
+                custom_print_header: getList('headerList'),
+                custom_print_footer: getList('footerList'),
+                custom_language: getLang()
             };
+        }
+
+        function buildConfig() {
+            return {
+                from: 'testprinter',
+                printer_name: document.getElementById('printerName').value,
+                printer_settings: buildPrinterSettings(),
+            };
+        }
+
+        function buildReceiptData() {
+            const layout = document.getElementById('layout').value;
+            const now = new Date();
+            const date = now.toISOString().slice(0, 10);
+            const receipt = {
+                app_name: 'ESC/POS Printer Server',
+                store_address: 'Local Printer Server\\nReady to Print',
+                full_name: 'Operator',
+                transaction: {
+                    date_transaction: date,
+                    time_transaction: now.toTimeString().slice(0, 8),
+                    transaction: layout === 'delivery_order' ? 'SPK-TEST-001' : 'TEST-PRINT',
+                    total_transaction: 90000,
+                    paid: 100000,
+                    paid_return: 10000,
+                    customer_name: 'Walk-in Customer'
+                },
+                cart: [
+                    { item_name: 'Test Item', price: 90000, qty: 1, sub_total: 90000 }
+                ]
+            };
+            if (layout === 'delivery_order') {
+                receipt.transaction.spk_number = 'SPK-TEST-001';
+                receipt.transaction.spk_sender = 'Courier';
+                receipt.transaction.spk_date = date;
+            }
+            return receipt;
+        }
+
+        function buildPayload(from) {
+            const payload = {
+                from,
+                printer_name: document.getElementById('printerName').value,
+                printer_settings: buildPrinterSettings(),
+            };
+            if (from === 'posclient' || from === 'testprinter') {
+                payload.receipt_data = buildReceiptData();
+            }
+            return payload;
+        }
+
+        function snapshot() {
+            return JSON.stringify(buildConfig());
+        }
+
+        function markDirty() {
+            const dirty = loadedSnapshot !== null && snapshot() !== loadedSnapshot;
+            els.saveBtn.disabled = !dirty || isSaving;
+            els.discardBtn.disabled = !dirty || isSaving;
+            els.dirtyNote.textContent = dirty ? 'Unsaved changes. Save to persist to /api/config.' : 'No unsaved changes.';
+            setConfigState(dirty ? 'Unsaved changes' : 'Saved', dirty ? 'warn' : 'ok');
+        }
+
+        function setSavingState(saving) {
+            isSaving = saving;
+            els.saveBtn.disabled = saving || !(loadedSnapshot !== null && snapshot() !== loadedSnapshot);
+            els.discardBtn.disabled = saving || !(loadedSnapshot !== null && snapshot() !== loadedSnapshot);
+            els.saveBtn.textContent = saving ? 'Saving...' : 'Save Configuration';
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-msg').forEach(el => { el.textContent = ''; });
+            document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+        }
+
+        function showError(id, message) {
+            const msg = document.getElementById('err-' + id);
+            const input = document.getElementById(id);
+            if (msg) msg.textContent = message;
+            if (input) input.classList.add('invalid');
+        }
+
+        function validate() {
+            clearErrors();
+            let ok = true;
+            const printerName = document.getElementById('printerName').value.trim();
+            const deviceName = document.getElementById('printer_name').value.trim();
+            const iface = document.getElementById('interface').value;
+            const host = document.getElementById('printer_host').value.trim();
+            const port = parseInt(document.getElementById('printer_port').value, 10);
+            const lineFeed = parseInt(document.getElementById('line_feed_each_in_items').value, 10);
+            const moreNl = parseInt(document.getElementById('more_new_line').value, 10);
+
+            if (!printerName) { showError('printerName', 'Printer name is required.'); ok = false; }
+            if (!deviceName) { showError('printer_name', 'Printer device name is required.'); ok = false; }
+            if (iface === 'ethernet' && !host) { showError('printer_host', 'Host is required for Ethernet interface.'); ok = false; }
+            if (Number.isNaN(port) || port < 1 || port > 65535) { showError('printer_port', 'Port must be between 1 and 65535.'); ok = false; }
+            if (Number.isNaN(lineFeed) || lineFeed < 0) { showError('line_feed_each_in_items', 'Must be 0 or greater.'); ok = false; }
+            if (Number.isNaN(moreNl) || moreNl < 0) { showError('more_new_line', 'Must be 0 or greater.'); ok = false; }
+
+            return ok;
+        }
+
+        function syncInterfaceFields() {
+            const iface = document.getElementById('interface').value;
+            const hostField = document.getElementById('field-host');
+            const portField = document.getElementById('field-port');
+            const hostHelp = document.getElementById('hostHelp');
+            const isNetwork = iface === 'ethernet';
+
+            hostField.classList.toggle('hidden', false); // keep visible but contextual
+            portField.classList.toggle('hidden', !isNetwork);
+
+            if (iface === 'ethernet') {
+                hostHelp.textContent = 'IP/hostname for the network printer.';
+            } else if (iface === 'linux-usb') {
+                hostHelp.textContent = 'Optional for Linux USB. Device name is used as the primary connector value.';
+            } else if (iface === 'windows-usb' || iface === 'windows-lpt' || iface === 'smb' || iface === 'cups') {
+                hostHelp.textContent = 'Optional for this interface. Device name is used as the primary connector value.';
+            } else {
+                hostHelp.textContent = 'Host/address for the selected interface.';
+            }
+        }
+
+        function refreshPayloadPreview() {
+            try {
+                const payload = buildPayload('posclient');
+                els.payloadPreview.textContent = JSON.stringify(payload, null, 2);
+                els.payloadValidity.textContent = 'Payload: valid';
+            } catch (e) {
+                els.payloadPreview.textContent = 'Unable to build payload preview: ' + e.message;
+                els.payloadValidity.textContent = 'Payload: invalid';
+            }
+        }
+
+        function applyConfig(data) {
+            document.getElementById('printerName').value = data?.printer_name || '';
+            document.getElementById('printer_name').value = data?.printer_settings?.printer_name || '';
+            document.getElementById('interface').value = data?.printer_settings?.interface || 'ethernet';
+            document.getElementById('printer_host').value = data?.printer_settings?.printer_host || '';
+            document.getElementById('printer_port').value = data?.printer_settings?.printer_port ?? 9100;
+            document.getElementById('template').value = data?.printer_settings?.template || 'epson';
+            document.getElementById('layout').value = data?.printer_settings?.layout || 'receipt';
+            document.getElementById('line_feed_each_in_items').value = data?.printer_settings?.line_feed_each_in_items ?? 1;
+            document.getElementById('more_new_line').value = data?.printer_settings?.more_new_line ?? 0;
+            document.getElementById('pull_cash_drawer').checked = data?.printer_settings?.pull_cash_drawer ?? false;
+            renderList('headerList', data?.printer_settings?.custom_print_header || []);
+            renderList('footerList', data?.printer_settings?.custom_print_footer || []);
+            renderLang({ ...defaultLang, ...(data?.printer_settings?.custom_language || {}) });
+            syncInterfaceFields();
+            clearErrors();
+            loadedSnapshot = snapshot();
+            markDirty();
+            refreshPayloadPreview();
+        }
+
+        async function loadConfig() {
+            setHealth('api', 'Loading', 'Fetching /api/config...', 'warn');
+            setConfigState('Loading config', 'warn');
+            try {
+                const res = await fetch(apiBase, { headers: { 'X-EPS-Token': EPS_TOKEN } });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                applyConfig(data);
+                setHealth('api', 'Available', 'Configuration loaded from /api/config.', 'ok');
+                setHealth('save', 'Loaded', 'Last loaded just now.', 'ok');
+                showStatus('ok', 'Configuration loaded.');
+            } catch (e) {
+                setHealth('api', 'Error', 'Failed to load /api/config.', 'err');
+                setHealth('save', 'Not loaded', 'Configuration could not be loaded.', 'err');
+                setConfigState('Load failed', 'err');
+                showStatus('err', 'Failed to load config: ' + e.message);
+            }
+        }
+
+        async function saveConfig() {
+            if (!validate()) {
+                showStatus('err', 'Fix validation errors before saving.');
+                return;
+            }
+            setSavingState(true);
+            setHealth('save', 'Saving', 'Persisting configuration...', 'warn');
             try {
                 const res = await fetch(apiBase, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", 'X-EPS-Token': EPS_TOKEN },
-                    body: JSON.stringify(body, null, 2)
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-EPS-Token': EPS_TOKEN },
+                    body: JSON.stringify(buildConfig(), null, 2)
                 });
                 const json = await res.json();
-                if (json.status === "saved") showStatus("ok", "Configuration saved successfully.");
-                else showStatus("err", "Save failed.");
+                if (!res.ok || json.status !== 'saved') throw new Error(json?.message || 'Save failed');
+                loadedSnapshot = snapshot();
+                markDirty();
+                setHealth('save', 'Saved', 'Configuration persisted to /api/config.', 'ok');
+                showStatus('ok', 'Configuration saved successfully.');
             } catch (e) {
-                showStatus("err", "Error saving: " + e.message);
+                setHealth('save', 'Save failed', 'Previous saved config remains on server.', 'err');
+                showStatus('err', 'Error saving: ' + e.message);
+            } finally {
+                setSavingState(false);
             }
         }
 
-        async function testPrinter() {
-            const payload = {
-                from: "testprinter",
-                printer_name: document.getElementById("printerName").value,
-                printer_settings: {
-                    printer_name: document.getElementById("printer_name").value,
-                    interface: document.getElementById("interface").value,
-                    printer_host: document.getElementById("printer_host").value,
-                    printer_port: parseInt(document.getElementById("printer_port").value) || 0,
-                    template: document.getElementById("template").value,
-                    pull_cash_drawer: document.getElementById("pull_cash_drawer").checked,
-                    line_feed_each_in_items: parseInt(document.getElementById("line_feed_each_in_items").value) || 0,
-                    more_new_line: parseInt(document.getElementById("more_new_line").value) || 0,
-                    custom_print_header: getList("headerList"),
-                    custom_print_footer: getList("footerList"),
-                    custom_language: getLang()
-                },
-                auth_token: EPS_TOKEN,
-            };
-
-            if (!wsConnected) return reconnectWebSocket(payload);
-
-            showStatus("warn", "Sending test print...");
-            testBtn.disabled = true;
-
+        function discardChanges() {
+            if (!loadedSnapshot) return;
             try {
-                ws.send(JSON.stringify(payload));
-                const result = await new Promise((resolve, reject) => {
-                    const timeout = setTimeout(() => reject(new Error("No response from printer (timeout)")), 5000);
-                    ws.onmessage = (e) => {
-                        clearTimeout(timeout);
-                        resolve(e.data);
-                    };
-                    ws.onerror = (e) => {
-                        clearTimeout(timeout);
-                        reject(e);
-                    };
-                });
-                showStatus("ok", "Printer response: " + result);
-            } catch (err) {
-                showStatus("err", "Failed: " + err.message);
-            } finally {
-                testBtn.disabled = false;
-            }
-        }
-
-        async function checkPrinter() {
-            const payload = {
-                from: "checkprinter",
-                printer_name: document.getElementById("printerName").value,
-                printer_settings: {
-                    printer_name: document.getElementById("printer_name").value,
-                    interface: document.getElementById("interface").value,
-                    printer_host: document.getElementById("printer_host").value,
-                    printer_port: parseInt(document.getElementById("printer_port").value) || 0,
-                    template: document.getElementById("template").value,
-                },
-                auth_token: EPS_TOKEN,
-            };
-
-            const btn = document.querySelector('button[onclick="checkPrinter()"]');
-            btn.disabled = true;
-            showStatus("warn", "Checking printer connection...");
-
-            try {
-                if (!wsConnected) await new Promise((resolve, reject) => {
-                    connectWebSocket();
-                    const check = setInterval(() => { if (wsConnected) { clearInterval(check); resolve(); } }, 100);
-                    setTimeout(() => { clearInterval(check); reject(new Error("WS not connected")); }, 3000);
-                });
-
-                ws.send(JSON.stringify(payload));
-                const result = await new Promise((resolve, reject) => {
-                    const timeout = setTimeout(() => reject(new Error("Timeout")), 8000);
-                    ws.onmessage = (e) => { clearTimeout(timeout); resolve(e.data); };
-                });
-
-                if (result.includes('[SUCCESS]')) {
-                    showStatus("ok", result);
-                } else {
-                    showStatus("err", result);
-                }
+                const data = JSON.parse(loadedSnapshot);
+                applyConfig(data);
+                setHealth('save', 'Discarded', 'Local changes discarded. Saved config restored.', 'ok');
+                showStatus('warn', 'Unsaved changes discarded.');
             } catch (e) {
-                showStatus("err", "Check Error: " + e.message);
-            } finally {
-                btn.disabled = false;
+                showStatus('err', 'Failed to discard changes: ' + e.message);
             }
         }
 
         function connectWebSocket() {
             if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+            setHealth('ws', 'Connecting', 'Opening WebSocket connection...', 'warn');
             ws = new WebSocket(wsUrl);
-            setIndicator("warn", "WebSocket: Connecting");
 
             ws.onopen = () => {
                 wsConnected = true;
-                setIndicator("ok", "WebSocket: Connected");
+                setHealth('ws', 'Connected', `Connected to ${wsUrl}`, 'ok');
             };
 
             ws.onclose = () => {
                 wsConnected = false;
-                setIndicator("err", "WebSocket: Disconnected");
+                setHealth('ws', 'Disconnected', 'WebSocket disconnected. Printer readiness is unchanged.', 'err');
             };
 
             ws.onerror = () => {
                 wsConnected = false;
-                setIndicator("err", "WebSocket: Error");
+                setHealth('ws', 'Error', 'WebSocket error. Reconnect before sending WS actions.', 'err');
             };
         }
 
-        function reconnectWebSocket(payload) {
-            showStatus("warn", "Reconnecting WebSocket...");
-            connectWebSocket();
-
-            const wait = setInterval(() => {
-                if (wsConnected) {
-                    clearInterval(wait);
-                    showStatus("warn", "Reconnected. Sending test print...");
-                    testPrinter();
-                }
-            }, 500);
-
-            setTimeout(() => {
-                if (!wsConnected) {
-                    clearInterval(wait);
-                    showStatus("err", "Failed to reconnect WebSocket.");
-                }
-            }, 5000);
+        function waitForWsOpen(timeoutMs = 3000) {
+            return new Promise((resolve, reject) => {
+                if (wsConnected && ws && ws.readyState === WebSocket.OPEN) return resolve();
+                connectWebSocket();
+                const started = Date.now();
+                const timer = setInterval(() => {
+                    if (wsConnected && ws && ws.readyState === WebSocket.OPEN) {
+                        clearInterval(timer);
+                        resolve();
+                    } else if (Date.now() - started > timeoutMs) {
+                        clearInterval(timer);
+                        reject(new Error('WebSocket not connected'));
+                    }
+                }, 100);
+            });
         }
 
+        async function sendWsPayload(payload, timeoutMs = 8000) {
+            if (!wsConnected || !ws || ws.readyState !== WebSocket.OPEN) {
+                throw new Error('WebSocket not connected');
+            }
+            return await new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('No response from server (timeout)'));
+                }, timeoutMs);
+
+                const onMessage = (e) => { cleanup(); resolve(String(e.data)); };
+                const onError = () => { cleanup(); reject(new Error('WebSocket error')); };
+                const onClose = () => { cleanup(); reject(new Error('WebSocket closed')); };
+
+                function cleanup() {
+                    clearTimeout(timeout);
+                    ws.removeEventListener('message', onMessage);
+                    ws.removeEventListener('error', onError);
+                    ws.removeEventListener('close', onClose);
+                }
+
+                ws.addEventListener('message', onMessage);
+                ws.addEventListener('error', onError);
+                ws.addEventListener('close', onClose);
+                ws.send(JSON.stringify(payload));
+            });
+        }
+
+        async function reconnectWebSocket() {
+            showStatus('warn', 'Reconnecting WebSocket...');
+            try {
+                if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+                    ws.close();
+                }
+            } catch (_) {}
+            ws = null;
+            wsConnected = false;
+            connectWebSocket();
+            await waitForWsOpen(4000);
+            showStatus('ok', 'WebSocket reconnected. No print job was sent.');
+        }
+
+        async function checkPrinter() {
+            if (!validate()) {
+                showStatus('err', 'Fix validation errors before checking printer.');
+                return;
+            }
+            const payload = {
+                from: 'checkprinter',
+                printer_name: document.getElementById('printerName').value,
+                printer_settings: {
+                    printer_name: document.getElementById('printer_name').value,
+                    interface: document.getElementById('interface').value,
+                    printer_host: document.getElementById('printer_host').value,
+                    printer_port: parseInt(document.getElementById('printer_port').value, 10) || 0,
+                    template: document.getElementById('template').value,
+                    layout: document.getElementById('layout').value,
+                },
+                auth_token: EPS_TOKEN,
+            };
+
+            els.checkBtn.disabled = true;
+            showStatus('warn', 'Checking printer connection...');
+            setHealth('printer', 'Checking', 'Sending checkprinter request...', 'warn');
+            try {
+                await waitForWsOpen(3000);
+                const result = await sendWsPayload(payload, 8000);
+                const ok = result.includes('[SUCCESS]');
+                setHealth('printer', ok ? 'Ready' : 'Error', result, ok ? 'ok' : 'err');
+                showStatus(ok ? 'ok' : 'err', result);
+            } catch (e) {
+                setHealth('printer', 'Error', e.message, 'err');
+                showStatus('err', 'Check failed: ' + e.message);
+            } finally {
+                els.checkBtn.disabled = false;
+            }
+        }
+
+        async function testPrinter() {
+            if (!validate()) {
+                showStatus('err', 'Fix validation errors before test print.');
+                return;
+            }
+            const payload = { ...buildPayload('testprinter'), auth_token: EPS_TOKEN };
+            els.testBtn.disabled = true;
+            showStatus('warn', 'Sending test print...');
+            try {
+                await waitForWsOpen(3000);
+                const result = await sendWsPayload(payload, 8000);
+                const ok = result.includes('[SUCCESS]');
+                setHealth('printer', ok ? 'Print sent' : 'Print error', result, ok ? 'ok' : 'err');
+                showStatus(ok ? 'ok' : 'err', 'Printer response: ' + result);
+            } catch (e) {
+                showStatus('err', 'Test print failed: ' + e.message);
+            } finally {
+                els.testBtn.disabled = false;
+            }
+        }
+
+        async function copyPayload() {
+            try {
+                await navigator.clipboard.writeText(els.payloadPreview.textContent || '');
+                showStatus('ok', 'Payload JSON copied to clipboard.');
+            } catch (e) {
+                showStatus('err', 'Copy failed: ' + e.message);
+            }
+        }
+
+        function bindEvents() {
+            document.getElementById('saveBtn').addEventListener('click', saveConfig);
+            document.getElementById('discardBtn').addEventListener('click', discardChanges);
+            document.getElementById('reconnectBtn').addEventListener('click', async () => {
+                try { await reconnectWebSocket(); } catch (e) { showStatus('err', 'Reconnect failed: ' + e.message); }
+            });
+            document.getElementById('checkBtn').addEventListener('click', checkPrinter);
+            document.getElementById('testBtn').addEventListener('click', testPrinter);
+            document.getElementById('copyPayloadBtn').addEventListener('click', copyPayload);
+            document.getElementById('refreshPreviewBtn').addEventListener('click', refreshPayloadPreview);
+            document.getElementById('addHeaderBtn').addEventListener('click', () => { renderList('headerList', [...getList('headerList'), '']); markDirty(); refreshPayloadPreview(); });
+            document.getElementById('addFooterBtn').addEventListener('click', () => { renderList('footerList', [...getList('footerList'), '']); markDirty(); refreshPayloadPreview(); });
+            document.getElementById('addLangBtn').addEventListener('click', () => { renderLang({ ...getLang(), new_key: '' }); markDirty(); refreshPayloadPreview(); });
+
+            document.addEventListener('input', (e) => {
+                if (e.target && e.target.matches('input, select, textarea')) {
+                    if (e.target.id === 'interface') syncInterfaceFields();
+                    markDirty();
+                    refreshPayloadPreview();
+                }
+            });
+            document.addEventListener('change', (e) => {
+                if (e.target && e.target.matches('input, select, textarea')) {
+                    if (e.target.id === 'interface') syncInterfaceFields();
+                    markDirty();
+                    refreshPayloadPreview();
+                }
+            });
+
+            window.addEventListener('beforeunload', (e) => {
+                if (loadedSnapshot !== null && snapshot() !== loadedSnapshot) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+        }
+
+        bindEvents();
         connectWebSocket();
         loadConfig();
     </script>

@@ -18,8 +18,9 @@ if (is_string($epsTimezone) && trim($epsTimezone) !== '') {
     fwrite(STDERR, "      Set EPS_TIMEZONE (example: Asia/Jakarta) before starting if Printed At is wrong." . PHP_EOL);
 }
 
-$host = '0.0.0.0';
-$port = 1945;
+$host = getenv('EPS_HOST') ?: '0.0.0.0';
+$port = (int) (getenv('EPS_WS_PORT') ?: (getenv('EPS_PORT') ?: 1945));
+$httpPort = (int) (getenv('EPS_HTTP_PORT') ?: 1100);
 $pharPath = \Phar::running(false);
 $baseDir = $pharPath !== '' ? dirname($pharPath) : __DIR__;
 $logs = $baseDir . DIRECTORY_SEPARATOR . 'logs';
@@ -36,21 +37,75 @@ foreach ($argAndOptions as $key => $value) {
             break;
         case '--host':
         case '-h':
-            $host = $value;
+            $host = (string) $value;
             break;
         case '--port':
         case '-p':
-            $port = $value;
+            $port = (int) $value;
+            break;
+        case '--http-port':
+            $httpPort = (int) $value;
             break;
         case '--log-dir':
         case '--logs':
         case '-l':
-            $logs = $value;
+            $logs = (string) $value;
             break;
     }
 }
 
-$server = new Server($host, $port);
+if (!function_exists('eps_port_available')) {
+    function eps_port_available(string $host, int $port): bool
+    {
+        if ($port < 1 || $port > 65535) {
+            return false;
+        }
+
+        $server = @stream_socket_server("tcp://{$host}:{$port}", $errno, $errstr);
+        if ($server === false) {
+            return false;
+        }
+
+        fclose($server);
+        return true;
+    }
+}
+
+if (!function_exists('eps_resolve_port')) {
+    function eps_resolve_port(string $host, int $preferred, string $label): int
+    {
+        $port = $preferred;
+        $max = min(65535, $preferred + 50);
+
+        while ($port <= $max) {
+            if (eps_port_available($host, $port)) {
+                if ($port !== $preferred) {
+                    fwrite(STDERR, "Note: {$label} port {$preferred} is in use. Using {$port}." . PHP_EOL);
+                }
+                return $port;
+            }
+            $port++;
+        }
+
+        fwrite(STDERR, "Error: no available {$label} port found starting from {$preferred}." . PHP_EOL);
+        exit(1);
+    }
+}
+
+$isWindows = PHP_OS_FAMILY === 'Windows';
+$effectiveRole = $role;
+if ($effectiveRole === 'all' && $isWindows) {
+    $effectiveRole = 'all-windows';
+}
+
+if (in_array($effectiveRole, ['all', 'all-windows', 'ws', 'websocket'], true)) {
+    $port = eps_resolve_port($host, $port, 'WebSocket');
+}
+if (in_array($effectiveRole, ['all', 'all-windows', 'http'], true)) {
+    $httpPort = eps_resolve_port($host, $httpPort, 'HTTP');
+}
+
+$server = new Server($host, $port, null, $httpPort);
 $server->setLogDirectory($logs);
 
 echo "Logs: $logs" . PHP_EOL;
@@ -69,6 +124,7 @@ if ($role === 'all' && $isWindows) {
 
     if ($isStartCommand) {
         echo "Starting WebSocket and Web UI as separate processes..." . PHP_EOL;
+        echo "Starting Web UI on http://{$host}:{$httpPort}" . PHP_EOL;
 
         if (!is_dir($logs)) {
             mkdir($logs, 0755, true);
@@ -82,6 +138,10 @@ if ($role === 'all' && $isWindows) {
             'http',
             '--host',
             $host,
+            '--port',
+            (string) $port,
+            '--http-port',
+            (string) $httpPort,
             '--log-dir',
             $logs,
             $command,
@@ -120,13 +180,13 @@ match ($role) {
         echo "Starting WebSocket server on ws://{$host}:{$port}" . PHP_EOL;
         $server->runWebsocketOnly();
     })(),
-    'http' => (function () use ($server, $host): void {
-        echo "Starting Web UI on http://{$host}:1100" . PHP_EOL;
+    'http' => (function () use ($server, $host, $httpPort): void {
+        echo "Starting Web UI on http://{$host}:{$httpPort}" . PHP_EOL;
         $server->runHttpOnly();
     })(),
-    default => (function () use ($server, $host, $port): void {
+    default => (function () use ($server, $host, $port, $httpPort): void {
         echo "Starting WebSocket server on ws://{$host}:{$port}" . PHP_EOL;
-        echo "Starting Web UI on http://{$host}:1100" . PHP_EOL;
+        echo "Starting Web UI on http://{$host}:{$httpPort}" . PHP_EOL;
         $server->run();
     })(),
 };
